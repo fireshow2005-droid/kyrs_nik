@@ -13,7 +13,6 @@ Thumbs.db
 # Coursework materials are kept locally, not in the code repository
 docs/
 design-samples/
-openspec/
 .dsh/
 
 data/

@@ -50,6 +50,7 @@ src/main/resources/
   schema.sql             8 таблиц SQLite
   static/                HTML, CSS, JS и runtime-ассеты
 src/test/java/...        интеграционные тесты
+openspec/                спецификации и архив изменений
 README.md
 ```
 
