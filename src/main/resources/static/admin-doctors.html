@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Врачи и расписание — панель администратора МедЗапись">
+    <title>Врачи и расписание — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="dashboard-page" data-role="ADMIN">
+<header class="dashboard-header">
+    <div class="container header-inner">
+        <a class="brand" href="/admin.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>панель администратора</small></span>
+        </a>
+        <div class="dashboard-user">
+            <span>Вы вошли как <strong data-user-name>Загрузка…</strong></span>
+            <button class="btn btn-ghost" type="button" data-logout>Выйти</button>
+        </div>
+    </div>
+    <div class="container cabinet-nav-wrap">
+        <nav class="cabinet-nav" aria-label="Панель администратора">
+            <a href="/admin.html">Обзор</a>
+            <a class="is-active" href="/admin-doctors.html">Врачи</a>
+            <a href="/admin-appointments.html">Приёмы</a>
+            <a href="/admin-reviews.html">Модерация</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <div class="cabinet-page-head">
+        <h1>Врачи и расписание</h1>
+        <p>Добавляйте специальности и врачей, управляйте расписанием любого специалиста.</p>
+    </div>
+
+    <div class="admin-forms">
+        <section class="panel">
+            <h2>Новая специальность</h2>
+            <p>Справочник используется при создании врача и в поиске.</p>
+            <form class="form" data-specialty-form>
+                <div class="field">
+                    <label for="specialtyName">Название</label>
+                    <input id="specialtyName" name="name" type="text" placeholder="Например, Офтальмолог" required>
+                </div>
+                <div class="field">
+                    <label for="specialtyDescription">Описание</label>
+                    <input id="specialtyDescription" name="description" type="text" placeholder="Кратко о направлении">
+                </div>
+                <button class="btn btn-ghost" type="submit">Добавить специальность</button>
+            </form>
+            <p class="form-alert hidden" data-specialty-alert role="alert"></p>
+            <div class="specialty-cloud" data-specialty-list></div>
+        </section>
+
+        <section class="panel">
+            <h2>Новый врач</h2>
+            <p>После создания врач сможет войти и опубликовать расписание.</p>
+            <form class="form" data-admin-doctor-form>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="doctorFullName">ФИО</label>
+                        <input id="doctorFullName" name="fullName" type="text" placeholder="Иванова Анна Сергеевна" required>
+                    </div>
+                    <div class="field">
+                        <label for="doctorSpecialty">Специальность</label>
+                        <select id="doctorSpecialty" name="specialtyId" data-doctor-specialty required>
+                            <option value="">Загрузка…</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="doctorEmail">Email</label>
+                        <input id="doctorEmail" name="email" type="email" placeholder="doctor@clinic.ru" required>
+                    </div>
+                    <div class="field">
+                        <label for="doctorPhone">Телефон</label>
+                        <input id="doctorPhone" name="phone" type="tel" placeholder="+7 (900) 000-00-00" required>
+                    </div>
+                    <div class="field">
+                        <label for="doctorPassword">Пароль</label>
+                        <input id="doctorPassword" name="password" type="password" minlength="8" placeholder="Не менее 8 символов" required>
+                    </div>
+                    <div class="field">
+                        <label for="doctorExperience">Стаж, лет</label>
+                        <input id="doctorExperience" name="experienceYears" type="number" min="0" max="60" value="5" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="doctorBio">Описание</label>
+                    <textarea id="doctorBio" name="bio" rows="3" maxlength="2000" placeholder="Опыт, направления работы"></textarea>
+                </div>
+                <div class="field">
+                    <label for="doctorPhoto">Фото врача (URL)</label>
+                    <input id="doctorPhoto" name="photoUrl" type="text"
+                           placeholder="/images/doctors/doctor-1.jpg">
+                    <p class="field-hint">Можно указать путь к локальному файлу или внешнюю ссылку.</p>
+                </div>
+                <button class="btn btn-primary" type="submit">Добавить врача</button>
+            </form>
+            <p class="form-alert hidden" data-admin-doctor-alert role="alert"></p>
+        </section>
+    </div>
+
+    <section class="panel panel-wide">
+        <div class="panel-heading">
+            <div>
+                <h2>Врачи</h2>
+                <p>Нажмите «Расписание», чтобы управлять слотами выбранного врача.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Врач</th>
+                    <th>Специальность</th>
+                    <th>Стаж</th>
+                    <th>Email</th>
+                    <th>Статус</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody data-admin-doctors>
+                <tr><td colspan="6" class="empty-state">Загружаем врачей…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel panel-wide schedule-panel" data-admin-schedule-panel hidden>
+        <div class="panel-heading">
+            <div>
+                <h2 data-admin-schedule-title>Расписание</h2>
+                <p>Создайте слоты на будущую дату или удалите свободные окна.</p>
+            </div>
+        </div>
+        <form class="schedule-form" data-admin-slot-form>
+            <div class="field">
+                <label for="adminSlotDate">Дата</label>
+                <input id="adminSlotDate" name="date" type="date" required>
+            </div>
+            <div class="field">
+                <label for="adminSlotStart">Начало</label>
+                <input id="adminSlotStart" name="startTime" type="time" required>
+            </div>
+            <div class="field">
+                <label for="adminSlotEnd">Окончание</label>
+                <input id="adminSlotEnd" name="endTime" type="time" required>
+            </div>
+            <div class="field">
+                <label for="adminSlotMinutes">Длительность</label>
+                <select id="adminSlotMinutes" name="slotMinutes">
+                    <option value="15">15 минут</option>
+                    <option value="20">20 минут</option>
+                    <option value="30" selected>30 минут</option>
+                    <option value="45">45 минут</option>
+                    <option value="60">60 минут</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Создать слоты</button>
+        </form>
+        <p class="form-alert hidden" data-admin-schedule-alert role="alert"></p>
+        <div class="schedule-list" data-admin-schedule-list></div>
+    </section>
+</main>
+
+<dialog class="modal" data-admin-doctor-edit-dialog>
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <h2>Редактировать карточку врача</h2>
+                <p>Имя, специальность, стаж, описание и фотография.</p>
+            </div>
+            <button class="icon-button" type="button" data-close-edit-dialog aria-label="Закрыть">×</button>
+        </div>
+        <p class="form-alert hidden" data-admin-doctor-edit-alert role="alert"></p>
+        <form class="form" data-admin-doctor-edit-form>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="editDoctorFullName">ФИО</label>
+                    <input id="editDoctorFullName" name="fullName" type="text" required>
+                </div>
+                <div class="field">
+                    <label for="editDoctorSpecialty">Специальность</label>
+                    <select id="editDoctorSpecialty" name="specialtyId" required>
+                        <option value="">Выберите специальность</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="editDoctorPhone">Телефон</label>
+                    <input id="editDoctorPhone" name="phone" type="tel" required>
+                </div>
+                <div class="field">
+                    <label for="editDoctorExperience">Стаж, лет</label>
+                    <input id="editDoctorExperience" name="experienceYears" type="number" min="0" max="60" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="editDoctorBio">Описание</label>
+                <textarea id="editDoctorBio" name="bio" rows="3" maxlength="2000"></textarea>
+            </div>
+            <div class="field">
+                <label for="editDoctorPhoto">Фото врача (URL)</label>
+                <input id="editDoctorPhoto" name="photoUrl" type="text"
+                       placeholder="/images/doctors/doctor-1.jpg">
+            </div>
+            <label class="checkbox-label">
+                <input type="checkbox" name="active">
+                <span>Карточка активна и доступна для записи</span>
+            </label>
+            <button class="btn btn-primary" type="submit">Сохранить изменения</button>
+        </form>
+    </div>
+</dialog>
+
+<script type="module" src="/js/dashboard.js"></script>
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Приёмы врача МедЗапись">
+    <title>Приёмы — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="dashboard-page" data-role="DOCTOR">
+<header class="dashboard-header">
+    <div class="container header-inner">
+        <a class="brand" href="/doctor-dashboard.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>кабинет врача</small></span>
+        </a>
+        <div class="dashboard-user">
+            <span>Вы вошли как <strong data-user-name>Загрузка…</strong></span>
+            <button class="btn btn-ghost" type="button" data-logout>Выйти</button>
+        </div>
+    </div>
+    <div class="container cabinet-nav-wrap">
+        <nav class="cabinet-nav" aria-label="Кабинет врача">
+            <a href="/doctor-dashboard.html">Обзор</a>
+            <a href="/doctor-schedule.html">Расписание</a>
+            <a class="is-active" href="/doctor-appointments.html">Приёмы</a>
+            <a href="/doctor-reviews.html">Отзывы</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <div class="cabinet-page-head">
+        <h1>Приёмы</h1>
+        <p>Завершайте приёмы после окончания или отменяйте их с указанием причины.</p>
+    </div>
+
+    <section class="panel panel-wide">
+        <p class="form-alert hidden" data-doctor-appointments-alert role="alert"></p>
+        <div data-doctor-appointments>
+            <p class="empty-state">Загружаем приёмы…</p>
+        </div>
+    </section>
+</main>
+
+<script type="module" src="/js/dashboard.js"></script>
+<script type="module" src="/js/doctor-appointments.js"></script>
+</body>
+</html>

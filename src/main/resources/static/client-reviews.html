@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Мои отзывы — кабинет клиента МедЗапись">
+    <title>Мои отзывы — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="dashboard-page" data-role="CLIENT">
+<header class="dashboard-header">
+    <div class="container header-inner">
+        <a class="brand" href="/client.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>личный кабинет</small></span>
+        </a>
+        <div class="dashboard-user">
+            <span>Вы вошли как <strong data-user-name>Загрузка…</strong></span>
+            <button class="btn btn-ghost" type="button" data-logout>Выйти</button>
+        </div>
+    </div>
+    <div class="container cabinet-nav-wrap">
+        <nav class="cabinet-nav" aria-label="Кабинет клиента">
+            <a href="/client.html">Обзор</a>
+            <a href="/client-appointments.html">Мои приёмы</a>
+            <a class="is-active" href="/client-reviews.html">Мои отзывы</a>
+            <a href="/#search">Найти врача</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <div class="cabinet-page-head">
+        <h1>Мои отзывы</h1>
+        <p>Отзывы после завершённых приёмов и их статус модерации.</p>
+    </div>
+
+    <section class="panel panel-wide">
+        <div class="panel-heading">
+            <div>
+                <h2>Отзывы</h2>
+                <p>Опубликованные отзывы видны в карточке врача. Отклонённый отзыв можно исправить.</p>
+            </div>
+        </div>
+        <p class="form-alert hidden" data-client-reviews-alert role="alert"></p>
+        <div class="review-list" data-client-reviews>
+            <p class="empty-state">Загружаем отзывы…</p>
+        </div>
+    </section>
+</main>
+
+<script type="module" src="/js/dashboard.js"></script>
+<script type="module" src="/js/client-reviews.js"></script>
+</body>
+</html>

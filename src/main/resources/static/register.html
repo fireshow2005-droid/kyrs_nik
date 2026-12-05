@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Регистрация клиента в МедЗапись">
+    <title>Регистрация — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="auth-page">
+<main class="auth-shell">
+    <section class="auth-brand">
+        <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>онлайн-запись к врачу</small></span>
+        </a>
+        <div class="auth-brand-copy">
+            <h2>Запись к врачу начинается здесь</h2>
+            <p>Создайте аккаунт клиента, чтобы выбирать специалистов и управлять приёмами.</p>
+            <ul class="auth-points">
+                <li>Личный кабинет с историей приёмов</li>
+                <li>Отмена и перенос по понятным правилам</li>
+                <li>Отзывы после завершённого приёма</li>
+            </ul>
+        </div>
+        <div class="auth-brand-foot">Учебный проект · 2026</div>
+    </section>
+
+    <section class="auth-card">
+        <h1>Создать аккаунт</h1>
+        <p class="auth-subtitle">Регистрация доступна клиентам. Врачей и администраторов добавляет администратор.</p>
+
+        <form class="form" data-auth-form data-mode="register" novalidate>
+            <p class="form-alert hidden" data-form-alert role="alert"></p>
+
+            <div class="field">
+                <label for="fullName">ФИО</label>
+                <input id="fullName" name="fullName" type="text" autocomplete="name"
+                       placeholder="Иванов Иван Иванович" required>
+                <small class="field-error" data-error-for="fullName"></small>
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email"
+                       placeholder="name@example.ru" required>
+                <small class="field-error" data-error-for="email"></small>
+            </div>
+
+            <div class="field">
+                <label for="phone">Телефон</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel"
+                       placeholder="+7 (900) 000-00-00" required>
+                <small class="field-error" data-error-for="phone"></small>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="password">Пароль</label>
+                    <input id="password" name="password" type="password" autocomplete="new-password"
+                           placeholder="Не менее 8 символов" required>
+                    <small class="field-error" data-error-for="password"></small>
+                </div>
+                <div class="field">
+                    <label for="passwordConfirm">Повторите пароль</label>
+                    <input id="passwordConfirm" name="passwordConfirm" type="password"
+                           autocomplete="new-password" placeholder="Ещё раз" required>
+                    <small class="field-error" data-error-for="passwordConfirm"></small>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-block auth-submit" type="submit" data-submit>
+                Зарегистрироваться
+            </button>
+        </form>
+
+        <p class="auth-switch">Уже есть аккаунт? <a href="/login.html">Войти</a></p>
+    </section>
+</main>
+<script type="module" src="/js/auth.js"></script>
+</body>
+</html>

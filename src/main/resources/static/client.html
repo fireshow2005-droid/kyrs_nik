@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Личный кабинет клиента МедЗапись">
+    <title>Кабинет клиента — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="dashboard-page" data-role="CLIENT">
+<header class="dashboard-header">
+    <div class="container header-inner">
+        <a class="brand" href="/client.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>личный кабинет</small></span>
+        </a>
+        <div class="dashboard-user">
+            <span>Вы вошли как <strong data-user-name>Загрузка…</strong></span>
+            <button class="btn btn-ghost" type="button" data-logout>Выйти</button>
+        </div>
+    </div>
+    <div class="container cabinet-nav-wrap">
+        <nav class="cabinet-nav" aria-label="Кабинет клиента">
+            <a class="is-active" href="/client.html">Обзор</a>
+            <a href="/client-appointments.html">Мои приёмы</a>
+            <a href="/client-reviews.html">Мои отзывы</a>
+            <a href="/#search">Найти врача</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <section class="welcome-card">
+        <span class="role-chip" data-user-role>Клиент</span>
+        <h1>Здравствуйте, <span data-user-name>…</span></h1>
+        <p>
+            Здесь собраны ваши приёмы и отзывы. Можно найти врача,
+            записаться на удобное время и управлять записями.
+        </p>
+        <div class="status-line">Сессия активна. Доступ проверен по роли.</div>
+        <div class="overview-actions">
+            <a class="btn btn-primary" href="/#search">Найти врача</a>
+            <a class="btn btn-ghost" href="/client-appointments.html">Мои приёмы</a>
+        </div>
+    </section>
+
+    <div class="overview-grid">
+        <section class="panel">
+            <h2>Ближайший приём</h2>
+            <p>Ближайшая активная запись и её детали.</p>
+            <div class="next-appointment" data-next-appointment>
+                <p>Загружаем приёмы…</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Быстрые действия</h2>
+            <p>Основные разделы личного кабинета.</p>
+            <div class="overview-links">
+                <a href="/client-appointments.html">Все приёмы и история</a>
+                <a href="/client-reviews.html">Мои отзывы</a>
+                <a href="/#search">Поиск врача и свободные окна</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script type="module" src="/js/dashboard.js"></script>
+<script type="module" src="/js/client-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+target/
+data/*.db
+data/*.db-*
+.tools/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+.tmp/
+
+# Coursework materials are kept locally, not in the code repository
+docs/
+design-samples/
+openspec/
+.dsh/

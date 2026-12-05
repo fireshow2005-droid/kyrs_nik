@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Онлайн-запись к врачу: выберите специалиста, удобное время и запишитесь на приём.">
+    <title>МедЗапись — онлайн-запись к врачу</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>онлайн-запись к врачу</small></span>
+        </a>
+        <nav class="nav" aria-label="Основная навигация" data-public-auth>
+            <a href="#search">Врачи</a>
+            <a href="#features">Возможности</a>
+            <a href="#how">Как это работает</a>
+            <a class="btn btn-ghost" href="/login.html" data-auth-login>Войти</a>
+            <a class="btn btn-primary" href="/register.html" data-auth-register>Регистрация</a>
+            <a class="btn btn-primary hidden" href="/client.html" data-auth-cabinet>Личный кабинет</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <p class="eyebrow">Запись к врачу без звонков и очередей</p>
+                <h1>Здоровье начинается с <span>удобной записи</span></h1>
+                <p class="hero-lead">
+                    Найдите нужного специалиста, выберите свободное время и управляйте
+                    записью в личном кабинете. Врачи ведут расписание, администраторы —
+                    следят за порядком.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#search">Найти врача</a>
+                    <a class="btn btn-ghost" href="/login.html" data-auth-hero>У меня уже есть аккаунт</a>
+                </div>
+                <div class="hero-note">
+                    <span>Три роли</span>
+                    <span>Понятное расписание</span>
+                    <span>История приёмов</span>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="demo-card">
+                    <div class="demo-card-top">
+                        <span>Запись без звонков</span>
+                        <span class="demo-status">3 шага</span>
+                    </div>
+                    <p class="hero-card-title">Спокойно, по шагам</p>
+                    <div class="hero-card-list">
+                        <span>Выберите специальность и врача</span>
+                        <span>Посмотрите реальные свободные окна</span>
+                        <span>Подтвердите запись в личном кабинете</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section search-section" id="search">
+        <div class="container">
+            <div class="section-head">
+                <h2>Найдите своего врача</h2>
+                <p>Выберите специальность или введите фамилию — покажем подходящих специалистов и их свободное время.</p>
+            </div>
+            <form class="search-form" data-doctor-search>
+                <div class="field">
+                    <label for="doctorQuery">Имя или фамилия врача</label>
+                    <input id="doctorQuery" name="query" type="search" placeholder="Например, Иванова">
+                </div>
+                <div class="field">
+                    <label for="specialtyFilter">Специальность</label>
+                    <select id="specialtyFilter" name="specialtyId" data-specialty-select>
+                        <option value="">Все специальности</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit">Найти</button>
+            </form>
+
+            <div class="trust" id="trust">
+                <div class="trust-item">
+                    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                        <path d="M6 3h9l3 3v15H6z"></path>
+                        <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                    <div>
+                        <strong>Лицензия ЛО-77-01-019876</strong>
+                        <span>Медицинская деятельность подтверждена</span>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v5l3 2"></path>
+                    </svg>
+                    <div>
+                        <strong>Отмена за 2 часа</strong>
+                        <span>Без звонка и объяснений — в личном кабинете</span>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                        <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path>
+                        <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                    <div>
+                        <strong>Данные защищены</strong>
+                        <span>Персональные данные по 152-ФЗ</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="catalog-status hidden" data-catalog-status></p>
+            <div class="doctor-grid" data-doctor-results>
+                <p class="empty-state">Загружаем врачей…</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <div class="container">
+            <div class="section-head">
+                <h2>Всё для записи в одном месте</h2>
+                <p>Проект строится вокруг трёх сценариев: выбрать врача, договориться о времени и вернуться за историей.</p>
+            </div>
+            <div class="features">
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.5-3.5"></path>
+                        </svg>
+                    </span>
+                    <h3>Поиск специалиста</h3>
+                    <p>Фильтры по специальности и имени помогут найти врача, который подходит именно вам.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+                            <path d="M8 3v4M16 3v4M3 10h18"></path>
+                        </svg>
+                    </span>
+                    <h3>Свободные слоты</h3>
+                    <p>Врач публикует расписание, а вы видите только актуальные окна для записи.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"></path>
+                            <path d="m9 12 2 2 4-4"></path>
+                        </svg>
+                    </span>
+                    <h3>Прозрачные правила</h3>
+                    <p>Отмена и перенос — по понятным правилам, а отзывы проходят проверку администратора.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="how">
+        <div class="container">
+            <div class="section-head">
+                <h2>Как это работает</h2>
+                <p>Три шага от первого визита до записи в кабинет.</p>
+            </div>
+            <div class="steps">
+                <article class="step">
+                    <h3>Создайте аккаунт</h3>
+                    <p>Зарегистрируйтесь как клиент и войдите в личный кабинет.</p>
+                </article>
+                <article class="step">
+                    <h3>Выберите врача и время</h3>
+                    <p>Откройте карточку специалиста и нажмите на подходящий слот.</p>
+                </article>
+                <article class="step">
+                    <h3>Управляйте записью</h3>
+                    <p>Смотрите историю, переносите или отменяйте приём в кабинете.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <section class="clinic-band">
+            <img src="/images/clinic/reception.jpg" alt="Ресепшн клиники МедЗапись" loading="lazy">
+            <div class="clinic-copy">
+                <h2>Спокойное пространство для приёма</h2>
+                <p>
+                    Светлые кабинеты, понятная навигация и внимание к деталям —
+                    чтобы визит к врачу начинался без лишнего стресса.
+                </p>
+                <ul class="clinic-list">
+                    <li>Реальные свободные окна и запись онлайн</li>
+                    <li>Отмена за 2 часа без звонка</li>
+                    <li>Данные пациентов защищены</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <div class="container">
+        <section class="cta">
+            <div>
+                <h2>Уже выбрали врача?</h2>
+                <p>Создайте аккаунт клиента, чтобы записаться на приём.</p>
+            </div>
+            <a class="btn btn-primary" href="/register.html">Создать аккаунт</a>
+        </section>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span>МедЗапись · курсовой проект</span>
+        <span>Java · Spring Boot · SQLite · HTML/CSS/JS</span>
+    </div>
+</footer>
+<script type="module" src="/js/public-header.js"></script>
+<script type="module" src="/js/catalog.js"></script>
+</body>
+</html>

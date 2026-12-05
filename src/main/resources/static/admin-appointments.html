@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Все приёмы — панель администратора МедЗапись">
+    <title>Все приёмы — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="dashboard-page" data-role="ADMIN">
+<header class="dashboard-header">
+    <div class="container header-inner">
+        <a class="brand" href="/admin.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>панель администратора</small></span>
+        </a>
+        <div class="dashboard-user">
+            <span>Вы вошли как <strong data-user-name>Загрузка…</strong></span>
+            <button class="btn btn-ghost" type="button" data-logout>Выйти</button>
+        </div>
+    </div>
+    <div class="container cabinet-nav-wrap">
+        <nav class="cabinet-nav" aria-label="Панель администратора">
+            <a href="/admin.html">Обзор</a>
+            <a href="/admin-doctors.html">Врачи</a>
+            <a class="is-active" href="/admin-appointments.html">Приёмы</a>
+            <a href="/admin-reviews.html">Модерация</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <div class="cabinet-page-head">
+        <h1>Все приёмы</h1>
+        <p>Общий список записей клиники. Активный приём можно отменить.</p>
+    </div>
+
+    <section class="panel panel-wide">
+        <p class="form-alert hidden" data-admin-appointments-alert role="alert"></p>
+        <div data-admin-appointments>
+            <p class="empty-state">Загружаем приёмы…</p>
+        </div>
+    </section>
+</main>
+
+<script type="module" src="/js/dashboard.js"></script>
+<script type="module" src="/js/admin-appointments.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Мои приёмы — кабинет клиента МедЗапись">
+    <title>Мои приёмы — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="dashboard-page" data-role="CLIENT">
+<header class="dashboard-header">
+    <div class="container header-inner">
+        <a class="brand" href="/client.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>личный кабинет</small></span>
+        </a>
+        <div class="dashboard-user">
+            <span>Вы вошли как <strong data-user-name>Загрузка…</strong></span>
+            <button class="btn btn-ghost" type="button" data-logout>Выйти</button>
+        </div>
+    </div>
+    <div class="container cabinet-nav-wrap">
+        <nav class="cabinet-nav" aria-label="Кабинет клиента">
+            <a href="/client.html">Обзор</a>
+            <a class="is-active" href="/client-appointments.html">Мои приёмы</a>
+            <a href="/client-reviews.html">Мои отзывы</a>
+            <a href="/#search">Найти врача</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <div class="cabinet-page-head">
+        <h1>Мои приёмы</h1>
+        <p>Предстоящие визиты и история. Запись можно отменить, перенести или дополнить отзывом.</p>
+    </div>
+
+    <section class="panel panel-wide">
+        <div class="panel-heading">
+            <div>
+                <h2>Записи</h2>
+                <p>Отмена и перенос доступны не позднее чем за 2 часа до начала приёма.</p>
+            </div>
+        </div>
+        <p class="form-alert hidden" data-client-alert role="alert"></p>
+        <div data-client-appointments>
+            <p class="empty-state">Загружаем приёмы…</p>
+        </div>
+    </section>
+</main>
+
+<dialog class="modal" data-reschedule-dialog>
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <h2>Перенести приём</h2>
+                <p data-reschedule-info></p>
+            </div>
+            <button class="icon-button" type="button" data-close-dialog aria-label="Закрыть">×</button>
+        </div>
+        <p class="form-alert hidden" data-reschedule-alert role="alert"></p>
+        <div class="reschedule-slots" data-reschedule-slots></div>
+    </div>
+</dialog>
+
+<dialog class="modal" data-review-dialog>
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <h2 data-review-title>Оставить отзыв</h2>
+                <p data-review-info></p>
+            </div>
+            <button class="icon-button" type="button" data-close-review-dialog aria-label="Закрыть">×</button>
+        </div>
+        <p class="form-alert hidden" data-review-alert role="alert"></p>
+        <form class="form" data-review-form>
+            <div class="field">
+                <label for="reviewRating">Оценка</label>
+                <select id="reviewRating" name="rating" required>
+                    <option value="5">5 — отлично</option>
+                    <option value="4">4 — хорошо</option>
+                    <option value="3">3 — нормально</option>
+                    <option value="2">2 — плохо</option>
+                    <option value="1">1 — очень плохо</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="reviewComment">Комментарий</label>
+                <textarea id="reviewComment" name="comment" rows="4" maxlength="1000"
+                          placeholder="Поделитесь впечатлениями о приёме"></textarea>
+                <p class="field-hint">До 1000 символов. Отзыв появится после модерации.</p>
+            </div>
+            <button class="btn btn-primary" type="submit">Отправить отзыв</button>
+        </form>
+    </div>
+</dialog>
+
+<script type="module" src="/js/dashboard.js"></script>
+<script type="module" src="/js/client.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Расписание врача МедЗапись">
+    <title>Расписание — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="dashboard-page" data-role="DOCTOR">
+<header class="dashboard-header">
+    <div class="container header-inner">
+        <a class="brand" href="/doctor-dashboard.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>кабинет врача</small></span>
+        </a>
+        <div class="dashboard-user">
+            <span>Вы вошли как <strong data-user-name>Загрузка…</strong></span>
+            <button class="btn btn-ghost" type="button" data-logout>Выйти</button>
+        </div>
+    </div>
+    <div class="container cabinet-nav-wrap">
+        <nav class="cabinet-nav" aria-label="Кабинет врача">
+            <a href="/doctor-dashboard.html">Обзор</a>
+            <a class="is-active" href="/doctor-schedule.html">Расписание</a>
+            <a href="/doctor-appointments.html">Приёмы</a>
+            <a href="/doctor-reviews.html">Отзывы</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <div class="cabinet-page-head">
+        <h1>Расписание</h1>
+        <p>Создавайте свободные слоты на будущие даты и удаляйте невостребованные окна.</p>
+    </div>
+
+    <section class="panel panel-wide schedule-panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Свободные слоты</h2>
+                <p>Слоты появятся в карточке врача и станут доступны для записи.</p>
+            </div>
+            <a class="btn btn-ghost btn-small" data-public-link target="_blank" rel="noopener">
+                Публичная карточка
+            </a>
+        </div>
+
+        <form class="schedule-form" data-slot-form>
+            <div class="field">
+                <label for="slotDate">Дата</label>
+                <input id="slotDate" name="date" type="date" required>
+            </div>
+            <div class="field">
+                <label for="slotStart">Начало</label>
+                <input id="slotStart" name="startTime" type="time" required>
+            </div>
+            <div class="field">
+                <label for="slotEnd">Окончание</label>
+                <input id="slotEnd" name="endTime" type="time" required>
+            </div>
+            <div class="field">
+                <label for="slotMinutes">Длительность</label>
+                <select id="slotMinutes" name="slotMinutes">
+                    <option value="15">15 минут</option>
+                    <option value="20">20 минут</option>
+                    <option value="30" selected>30 минут</option>
+                    <option value="45">45 минут</option>
+                    <option value="60">60 минут</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Создать слоты</button>
+        </form>
+        <p class="form-alert hidden" data-schedule-alert role="alert"></p>
+        <div class="schedule-list" data-schedule-list></div>
+    </section>
+</main>
+
+<script type="module" src="/js/dashboard.js"></script>
+<script type="module" src="/js/doctor-schedule.js"></script>
+</body>
+</html>

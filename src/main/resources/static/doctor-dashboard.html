@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Кабинет врача МедЗапись">
+    <title>Кабинет врача — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="dashboard-page" data-role="DOCTOR">
+<header class="dashboard-header">
+    <div class="container header-inner">
+        <a class="brand" href="/doctor-dashboard.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>кабинет врача</small></span>
+        </a>
+        <div class="dashboard-user">
+            <span>Вы вошли как <strong data-user-name>Загрузка…</strong></span>
+            <button class="btn btn-ghost" type="button" data-logout>Выйти</button>
+        </div>
+    </div>
+    <div class="container cabinet-nav-wrap">
+        <nav class="cabinet-nav" aria-label="Кабинет врача">
+            <a class="is-active" href="/doctor-dashboard.html">Обзор</a>
+            <a href="/doctor-schedule.html">Расписание</a>
+            <a href="/doctor-appointments.html">Приёмы</a>
+            <a href="/doctor-reviews.html">Отзывы</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <section class="welcome-card">
+        <span class="role-chip" data-user-role>Врач</span>
+        <h1>Здравствуйте, <span data-user-name>…</span></h1>
+        <p>
+            Управляйте свободным временем, следите за приёмами и получайте
+            обратную связь пациентов.
+        </p>
+        <div class="status-line">Сессия активна. Доступ проверен по роли.</div>
+        <div class="overview-actions">
+            <a class="btn btn-primary" href="/doctor-schedule.html">Управлять расписанием</a>
+            <a class="btn btn-ghost" data-public-link target="_blank" rel="noopener">Публичная карточка</a>
+        </div>
+    </section>
+
+    <section class="panel panel-wide">
+        <div class="panel-heading">
+            <div>
+                <h2>Кратко о работе</h2>
+                <p>Показатели по вашим приёмам и отзывам.</p>
+            </div>
+        </div>
+        <div class="stats-grid" data-doctor-stats>
+            <p class="empty-state">Загружаем статистику…</p>
+        </div>
+        <p class="form-alert hidden" data-doctor-overview-alert role="alert"></p>
+    </section>
+
+    <div class="overview-grid">
+        <section class="panel">
+            <h2>Ближайший приём</h2>
+            <p>Ближайшая активная запись пациента.</p>
+            <div class="next-appointment" data-doctor-next>
+                <p>Загружаем приёмы…</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Разделы кабинета</h2>
+            <p>Расписание, приёмы и отзывы.</p>
+            <div class="overview-links">
+                <a href="/doctor-schedule.html">Расписание и свободные слоты</a>
+                <a href="/doctor-appointments.html">Все приёмы</a>
+                <a href="/doctor-reviews.html">Отзывы и рейтинг</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script type="module" src="/js/dashboard.js"></script>
+<script type="module" src="/js/doctor-overview.js"></script>
+</body>
+</html>

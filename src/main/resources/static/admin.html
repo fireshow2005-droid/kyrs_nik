@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Панель администратора МедЗапись">
+    <title>Панель администратора — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body class="dashboard-page" data-role="ADMIN">
+<header class="dashboard-header">
+    <div class="container header-inner">
+        <a class="brand" href="/admin.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>панель администратора</small></span>
+        </a>
+        <div class="dashboard-user">
+            <span>Вы вошли как <strong data-user-name>Загрузка…</strong></span>
+            <button class="btn btn-ghost" type="button" data-logout>Выйти</button>
+        </div>
+    </div>
+    <div class="container cabinet-nav-wrap">
+        <nav class="cabinet-nav" aria-label="Панель администратора">
+            <a class="is-active" href="/admin.html">Обзор</a>
+            <a href="/admin-doctors.html">Врачи</a>
+            <a href="/admin-appointments.html">Приёмы</a>
+            <a href="/admin-reviews.html">Модерация</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container dashboard-main">
+    <section class="welcome-card">
+        <span class="role-chip" data-user-role>Администратор</span>
+        <h1>Здравствуйте, <span data-user-name>…</span></h1>
+        <p>
+            Управляйте врачами и расписанием, следите за приёмами
+            и модерируйте отзывы пациентов.
+        </p>
+        <div class="status-line">Сессия активна. Доступ проверен по роли.</div>
+        <div class="overview-actions">
+            <a class="btn btn-primary" href="/admin-doctors.html">Добавить врача</a>
+            <a class="btn btn-ghost" href="/admin-reviews.html">Модерация отзывов</a>
+        </div>
+    </section>
+
+    <section class="panel panel-wide">
+        <div class="panel-heading">
+            <div>
+                <h2>Статистика клиники</h2>
+                <p>Пользователи, приёмы, отзывы и средний рейтинг.</p>
+            </div>
+        </div>
+        <div class="stats-grid" data-admin-stats>
+            <p class="empty-state">Загружаем статистику…</p>
+        </div>
+        <p class="form-alert hidden" data-admin-overview-alert role="alert"></p>
+    </section>
+
+    <div class="overview-grid">
+        <section class="panel">
+            <h2>Что требует внимания</h2>
+            <p>Отзывы, ожидающие проверки.</p>
+            <div class="next-appointment" data-admin-attention>
+                <p>Загружаем данные…</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Разделы панели</h2>
+            <p>Врачи, приёмы и модерация.</p>
+            <div class="overview-links">
+                <a href="/admin-doctors.html">Врачи и расписание</a>
+                <a href="/admin-appointments.html">Все приёмы</a>
+                <a href="/admin-reviews.html">Модерация отзывов</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script type="module" src="/js/dashboard.js"></script>
+<script type="module" src="/js/admin-dashboard.js"></script>
+</body>
+</html>

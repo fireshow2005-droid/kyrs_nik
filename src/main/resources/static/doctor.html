@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Карточка врача и свободное время для записи">
+    <title>Врач — МедЗапись</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/clinical-calm.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>МедЗапись<small>онлайн-запись к врачу</small></span>
+        </a>
+        <nav class="nav" aria-label="Основная навигация" data-public-auth>
+            <a href="/#search">Все врачи</a>
+            <a class="btn btn-ghost" href="/login.html" data-auth-login>Войти</a>
+            <a class="btn btn-primary" href="/register.html" data-auth-register>Регистрация</a>
+            <a class="btn btn-primary hidden" href="/client.html" data-auth-cabinet>Личный кабинет</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container doctor-page">
+    <a class="back-link" href="/#search">← Вернуться к поиску</a>
+
+    <section class="doctor-profile-card" data-doctor-profile>
+        <p class="empty-state">Загружаем карточку врача…</p>
+    </section>
+
+    <section class="section doctor-documents-panel" data-doctor-documents-panel hidden>
+        <div class="section-head">
+            <h2>Документы и дипломы</h2>
+            <p>Образование и повышение квалификации врача. Нажмите на документ, чтобы открыть его на весь экран.</p>
+        </div>
+        <div class="document-carousel" data-documents-carousel>
+            <button class="carousel-button" type="button" data-documents-prev aria-label="Предыдущие документы">←</button>
+            <div class="document-grid" data-doctor-documents></div>
+            <button class="carousel-button" type="button" data-documents-next aria-label="Следующие документы">→</button>
+        </div>
+        <div class="document-pdf-list" data-doctor-pdf-list></div>
+    </section>
+
+    <section class="section doctor-slots-panel">
+        <div class="section-head">
+            <h2>Свободное время</h2>
+            <p>Выберите подходящий день и нажмите на свободное время, чтобы записаться.</p>
+        </div>
+        <div data-doctor-slots>
+            <p class="empty-state">Загружаем слоты…</p>
+        </div>
+        <p class="hidden" data-doctor-status role="alert"></p>
+    </section>
+
+    <section class="section doctor-reviews-panel">
+        <div class="section-head">
+            <h2>Отзывы пациентов</h2>
+            <p>Публикуются только отзывы, прошедшие модерацию.</p>
+        </div>
+        <div data-doctor-reviews>
+            <p class="empty-state">Загружаем отзывы…</p>
+        </div>
+    </section>
+</main>
+
+<dialog class="modal" data-booking-dialog>
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <h2 data-booking-title>Подтвердите запись</h2>
+                <p data-booking-info></p>
+            </div>
+            <button class="icon-button" type="button" data-close-booking aria-label="Закрыть">×</button>
+        </div>
+
+        <div data-booking-confirm-view>
+            <p class="booking-question" data-booking-question></p>
+            <p class="form-alert hidden" data-booking-alert role="alert"></p>
+            <div class="booking-actions">
+                <button class="btn btn-primary" type="button" data-confirm-booking>Подтвердить запись</button>
+                <button class="btn btn-ghost" type="button" data-close-booking>Отмена</button>
+            </div>
+        </div>
+
+        <div class="booking-success hidden" data-booking-success>
+            <h3>Ждём вас на приёме</h3>
+            <p data-booking-success-info></p>
+            <div class="booking-actions">
+                <a class="btn btn-primary" href="/client-appointments.html">Мои приёмы</a>
+                <button class="btn btn-ghost" type="button" data-close-booking>Закрыть</button>
+            </div>
+        </div>
+    </div>
+</dialog>
+
+<dialog class="document-viewer" data-document-viewer>
+    <div class="document-viewer-head">
+        <strong data-document-viewer-title>Документ врача</strong>
+        <div class="document-viewer-actions">
+            <a class="btn btn-ghost btn-small" data-document-external href="#" target="_blank" rel="noopener">Открыть в новой вкладке</a>
+            <button class="btn btn-ghost btn-small document-close-button" type="button" data-close-document aria-label="Закрыть документ">Закрыть ×</button>
+        </div>
+    </div>
+    <div class="document-viewer-stage" data-document-viewer-stage></div>
+</dialog>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span>МедЗапись · курсовой проект</span>
+        <span>Java · Spring Boot · SQLite · HTML/CSS/JS</span>
+    </div>
+</footer>
+<script type="module" src="/js/public-header.js"></script>
+<script type="module" src="/js/doctor.js"></script>
+</body>
+</html>
