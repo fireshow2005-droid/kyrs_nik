@@ -21,12 +21,16 @@ public final class Sessions {
     private record Session(User user, long expiresAt) {
     }
 
+    // Токен -> сессия; Map потокобезопасна.
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
 
+    // Криптостойкий генератор для токена.
     private final SecureRandom random = new SecureRandom();
 
+    // Время жизни сессии в секундах.
     private final long ttlSeconds;
 
+    // TTL задаётся при создании Sessions.
     public Sessions(long ttlSeconds) {
         this.ttlSeconds = ttlSeconds;
     }
@@ -61,12 +65,14 @@ public final class Sessions {
         return session.user();
     }
 
+    // Удаляет сессию при выходе.
     public void remove(String token) {
         if (token != null) {
             sessions.remove(token);
         }
     }
 
+    // TTL нужен для Max-Age cookie.
     public long ttlSeconds() {
         return ttlSeconds;
     }

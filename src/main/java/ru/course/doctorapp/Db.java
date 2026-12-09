@@ -23,18 +23,22 @@ import java.util.List;
 
 public final class Db implements AutoCloseable {
 
+    // Превращает строку ResultSet в объект.
     @FunctionalInterface
     public interface RowMapper<T> {
         T map(ResultSet resultSet) throws SQLException;
     }
 
+    // Работа, которую выполняет транзакция.
     @FunctionalInterface
     public interface Work<T> {
         T run() throws Exception;
     }
 
+    // Одно соединение SQLite на всё приложение.
     private final Connection connection;
 
+    // Открывает БД и создаёт схему при старте.
     public Db(String path) {
         try {
             Path file = Path.of(path).toAbsolutePath();
@@ -70,11 +74,13 @@ public final class Db implements AutoCloseable {
         }
     }
 
+    // SELECT одной строки или null.
     public synchronized <T> T queryOne(String sql, RowMapper<T> mapper, Object... parameters) {
         List<T> rows = query(sql, mapper, parameters);
         return rows.isEmpty() ? null : rows.get(0);
     }
 
+    // INSERT/UPDATE/DELETE без возврата id.
     public synchronized int update(String sql, Object... parameters) {
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             bind(statement, parameters);
@@ -85,6 +91,7 @@ public final class Db implements AutoCloseable {
         }
     }
 
+    // INSERT с возвратом сгенерированного id.
     public synchronized long insert(String sql, Object... parameters) {
 
         try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -135,16 +142,19 @@ public final class Db implements AutoCloseable {
         }
     }
 
+    // COUNT(*) с защитой от null.
     public synchronized long count(String sql, Object... parameters) {
         Long value = queryOne(sql, resultSet -> resultSet.getLong(1), parameters);
         return value == null ? 0 : value;
     }
 
+    // AVG(...) с защитой от null.
     public synchronized double average(String sql, Object... parameters) {
         Double value = queryOne(sql, resultSet -> resultSet.getDouble(1), parameters);
         return value == null ? 0 : value;
     }
 
+    // Выполняет SQL без параметров: PRAGMA/DDL.
     public synchronized void exec(String sql) {
         try (Statement statement = connection.createStatement()) {
             statement.execute(sql);
@@ -180,12 +190,14 @@ public final class Db implements AutoCloseable {
         }
     }
 
+    // Подставляет parameters в ? по порядку.
     private void bind(PreparedStatement statement, Object... parameters) throws SQLException {
         for (int index = 0; index < parameters.length; index += 1) {
             statement.setObject(index + 1, parameters[index]);
         }
     }
 
+    // Откат, не скрывающий исходную ошибку.
     private void rollbackQuietly() {
         try {
             connection.rollback();
@@ -194,6 +206,7 @@ public final class Db implements AutoCloseable {
         }
     }
 
+    // Закрывает соединение при остановке.
     @Override
     public synchronized void close() {
         try {

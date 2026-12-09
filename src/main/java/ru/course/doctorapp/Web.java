@@ -22,11 +22,13 @@ import java.util.List;
 import java.util.Map;
 
 public final class Web {
+    // Один Jackson на всё приложение.
     public static final ObjectMapper JSON = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private Web() {
     }
 
+    // Ожидаемая ошибка API с HTTP-статусом.
     public static final class ApiException extends RuntimeException {
 
         private final int status;
@@ -56,6 +58,7 @@ public final class Web {
         }
     }
 
+    // Функциональный интерфейс обработчика.
     @FunctionalInterface
     public interface Handler {
         void handle(Request request, Response response) throws Exception;
@@ -214,9 +217,11 @@ public final class Web {
         }
     }
 
+    // Найденный маршрут и path-параметры.
     public record Match(Route route, Map<String, String> params) {
     }
 
+    // Один маршрут: метод, шаблон, роль, handler.
     public record Route(String method, String pattern, Role role, Handler handler) {
     }
 
@@ -273,6 +278,7 @@ public final class Web {
         }
     }
 
+    // HttpExchange -> Request.
     public static Request readRequest(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
 
@@ -296,6 +302,7 @@ public final class Web {
         return new Request(exchange.getRequestMethod(), path, query, headers, cookies, body);
     }
 
+    // Разбирает query string в Map.
     private static Map<String, String> parseQuery(String rawQuery) {
         Map<String, String> result = new HashMap<>();
         if (rawQuery == null || rawQuery.isBlank()) {
@@ -308,6 +315,7 @@ public final class Web {
         return result;
     }
 
+    // Разбирает заголовок Cookie.
     private static Map<String, String> parseCookies(String header) {
         Map<String, String> result = new HashMap<>();
         if (header == null || header.isBlank()) {

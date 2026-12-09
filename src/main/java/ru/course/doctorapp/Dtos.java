@@ -25,6 +25,7 @@ public final class Dtos {
     ) {
     }
 
+    // Карточка врача для публичного каталога.
     public record DoctorCardResponse(
             long id,
             String fullName,
@@ -38,6 +39,7 @@ public final class Dtos {
     ) {
     }
 
+    // Карточка врача для админки, включая active.
     public record AdminDoctorResponse(
             long id,
             String fullName,
@@ -52,6 +54,7 @@ public final class Dtos {
     ) {
     }
 
+    // Документ врача: изображение или PDF.
     public record DoctorDocumentResponse(
             long id,
             String title,
@@ -61,6 +64,7 @@ public final class Dtos {
     ) {
     }
 
+    // Слот приёма и признак доступности.
     public record SlotResponse(
             long id,
             long doctorId,
@@ -70,6 +74,7 @@ public final class Dtos {
     ) {
     }
 
+    // Запись с флагами доступных действий.
     public record AppointmentResponse(
             long id,
             long clientId,
@@ -90,6 +95,7 @@ public final class Dtos {
     ) {
     }
 
+    // Полный отзыв для кабинетов и модерации.
     public record ReviewResponse(
             long id,
             long appointmentId,
@@ -109,6 +115,7 @@ public final class Dtos {
     ) {
     }
 
+    // Публичный отзыв без служебных полей.
     public record PublicReviewResponse(
             long id,
             String clientName,
@@ -118,9 +125,11 @@ public final class Dtos {
     ) {
     }
 
+    // Специальность врача.
     public record SpecialtyResponse(long id, String name, String description) {
     }
 
+    // Статистика всей клиники.
     public record AdminStatisticsResponse(
             long users,
             long clients,
@@ -135,6 +144,7 @@ public final class Dtos {
     ) {
     }
 
+    // Статистика конкретного врача.
     public record DoctorStatisticsResponse(
             long appointments,
             long booked,
@@ -145,6 +155,7 @@ public final class Dtos {
     ) {
     }
 
+    // Сколько слотов создано и пропущено.
     public record GenerateSlotsResponse(int created, int skipped) {
     }
 
@@ -152,24 +163,31 @@ public final class Dtos {
     public record RegisterRequest(String email, String password, String fullName, String phone) {
     }
 
+    // Тело входа: email и пароль.
     public record LoginRequest(String email, String password) {
     }
 
+    // Тело записи: id слота.
     public record CreateAppointmentRequest(long slotId) {
     }
 
+    // Тело отмены: причина.
     public record CancelAppointmentRequest(String reason) {
     }
 
+    // Тело переноса: новый слот.
     public record RescheduleAppointmentRequest(long newSlotId) {
     }
 
+    // Тело отзыва: оценка и комментарий.
     public record CreateReviewRequest(int rating, String comment) {
     }
 
+    // Тело создания специальности.
     public record CreateSpecialtyRequest(String name, String description) {
     }
 
+    // Тело создания врача администратором.
     public record CreateDoctorRequest(
             String email,
             String password,
@@ -182,6 +200,7 @@ public final class Dtos {
     ) {
     }
 
+    // Тело изменения врача.
     public record UpdateDoctorRequest(
             String fullName,
             String phone,
@@ -193,6 +212,7 @@ public final class Dtos {
     ) {
     }
 
+    // Параметры генерации слотов.
     public record GenerateSlotsRequest(
             String date,
             String startTime,

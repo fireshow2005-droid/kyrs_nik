@@ -17,20 +17,27 @@ import java.util.concurrent.Executors;
 
 public final class App implements AutoCloseable {
 
+    // HTML-страницы клиента.
     private static final Set<String> CLIENT_PAGES = Set.of(
             "/client.html", "/client-appointments.html", "/client-reviews.html");
+    // HTML-страницы врача.
     private static final Set<String> DOCTOR_PAGES = Set.of(
             "/doctor-dashboard.html", "/doctor-schedule.html",
             "/doctor-appointments.html", "/doctor-reviews.html");
+    // HTML-страницы администратора.
     private static final Set<String> ADMIN_PAGES = Set.of(
             "/admin.html", "/admin-doctors.html", "/admin-appointments.html", "/admin-reviews.html");
 
+    // Соединение и SQL.
     private final Db db;
 
+    // Серверные сессии.
     private final Sessions sessions;
 
+    // Все API-маршруты.
     private final Api api;
 
+    // Встроенный HTTP-сервер JDK.
     private final HttpServer server;
 
     private final int port;
@@ -68,15 +75,18 @@ public final class App implements AutoCloseable {
         }
     }
 
+    // Начинает принимать запросы.
     public App start() {
         server.start();
         return this;
     }
 
+    // Фактический порт сервера.
     public int port() {
         return port;
     }
 
+    // Базовый URL для тестов и логов.
     public String baseUrl() {
         return "http://localhost:" + port;
     }
@@ -126,6 +136,7 @@ public final class App implements AutoCloseable {
         }
     }
 
+    // Достаёт cookie по имени из заголовка.
     private static String cookie(HttpExchange exchange, String name) {
         String header = exchange.getRequestHeaders().getFirst("Cookie");
         if (header == null) {
@@ -140,6 +151,7 @@ public final class App implements AutoCloseable {
         return null;
     }
 
+    // Отправляет 302 и закрывает exchange.
     private static void redirect(HttpExchange exchange, String location) throws IOException {
         exchange.getResponseHeaders().set("Location", location);
 
@@ -155,6 +167,7 @@ public final class App implements AutoCloseable {
         return null;
     }
 
+    // Кабинет пользователя по его роли.
     private static String homeFor(Role role) {
         return switch (role) {
             case CLIENT -> "/client.html";
@@ -163,6 +176,7 @@ public final class App implements AutoCloseable {
         };
     }
 
+    // Останавливает сервер и закрывает БД.
     @Override
     public void close() {
 

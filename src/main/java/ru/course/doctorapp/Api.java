@@ -16,8 +16,10 @@ import static ru.course.doctorapp.Services.*;
 
 public final class Api {
 
+    // Таблица маршрутов.
     private final Web.Router router = new Web.Router();
 
+    // Хранилище cookie-сессий.
     private final Sessions sessions;
 
     private final AuthService auth;
@@ -27,6 +29,7 @@ public final class Api {
     private final ReviewService reviews;
     private final StatisticsService statistics;
 
+    // Получает сервисы из App и регистрирует маршруты.
     public Api(
             Sessions sessions,
             AuthService auth,
@@ -46,6 +49,7 @@ public final class Api {
         register();
     }
 
+    // Отдаёт Router наружу.
     public Web.Router router() {
         return router;
     }
@@ -245,6 +249,7 @@ public final class Api {
                 response.json(statistics.admin()));
     }
 
+    // Создаёт сессию и ставит cookie SESSION.
     private void startSession(Web.Response response, UserRow user) {
         String token = sessions.create(new Sessions.User(user.id(), user.fullName(), user.role()));
         response.cookie("SESSION", token, sessions.ttlSeconds());
@@ -259,10 +264,12 @@ public final class Api {
         return user;
     }
 
+    // Читает id из path-параметра.
     private long id(Web.Request request) {
         return longParam(request, "id");
     }
 
+    // Парсит long; ошибка -> 400.
     private long longParam(Web.Request request, String name) {
         try {
             return Long.parseLong(request.param(name));
@@ -271,6 +278,7 @@ public final class Api {
         }
     }
 
+    // Причина отмены может отсутствовать.
     private String optionalReason(Web.Request request) {
         CancelAppointmentRequest body = request.json(CancelAppointmentRequest.class);
         return body == null ? null : body.reason();

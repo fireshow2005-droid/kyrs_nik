@@ -15,10 +15,13 @@ import java.time.format.DateTimeFormatter;
 
 public final class Seeder {
 
+    // Формат даты-времени для слотов.
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
+    // Соединение для вставок.
     private final Db db;
 
+    // Сохраняет Db для seed().
     public Seeder(Db db) {
         this.db = db;
     }
@@ -56,6 +59,7 @@ public final class Seeder {
         seedDocuments(smirnova, "smirnova");
     }
 
+    // INSERT OR IGNORE + SELECT id.
     private long specialty(String name, String description) {
         db.update("INSERT OR IGNORE INTO specialties (name, description) VALUES (?, ?)", name, description);
         Long id = db.queryOne("SELECT id FROM specialties WHERE name = ?", rs -> rs.getLong(1), name);
@@ -65,6 +69,7 @@ public final class Seeder {
         return id;
     }
 
+    // Создаёт пользователя, для врача — профиль.
     private long seedUser(String email, String password, String fullName, String phone,
                           Role role, Long specialtyId, int experience, String bio, String photoUrl) {
 
@@ -89,6 +94,7 @@ public final class Seeder {
         return id;
     }
 
+    // 6 слотов на 3 дня.
     private void seedSlots(long doctorId, LocalTime start) {
 
         for (int day = 1; day <= 3; day += 1) {
@@ -102,6 +108,7 @@ public final class Seeder {
         }
     }
 
+    // 3 PNG и 2 PDF на врача.
     private void seedDocuments(long doctorId, String prefix) {
 
         ensurePreviewColumn();
@@ -119,6 +126,7 @@ public final class Seeder {
                 "/documents/doctors/" + prefix + "-specialty.png", null, 5);
     }
 
+    // Обновляет документ по (doctor_id,title).
     private void upsertDocument(long doctorId, String title, String type, String url,
                                 String previewUrl, int sortOrder) {
 
@@ -133,6 +141,7 @@ public final class Seeder {
                         """, doctorId, title, type, url, previewUrl, sortOrder);
     }
 
+    // Миграция preview_url для старых БД.
     private void ensurePreviewColumn() {
 
         var columns = db.query("PRAGMA table_info(doctor_documents)", rs -> rs.getString("name"));

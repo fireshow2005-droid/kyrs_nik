@@ -26,14 +26,19 @@ import static ru.course.doctorapp.Dtos.*;
 
 public final class Services {
 
+    // Формат даты-времени в БД.
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
+    // Формат даты без времени.
     private static final DateTimeFormatter DATE = DateTimeFormatter.ISO_LOCAL_DATE;
 
+    // Период расписания по умолчанию.
     private static final int DEFAULT_DAYS = 14;
 
+    // Максимальный период расписания.
     private static final int MAX_RANGE_DAYS = 90;
 
+    // Лимит слотов за генерацию.
     private static final int MAX_SLOTS = 100;
 
     private Services() {
@@ -840,6 +845,7 @@ public final class Services {
                 rs.getInt("is_active") == 1);
     }
 
+    // ResultSet -> карточка врача.
     private static DoctorCardResponse mapDoctorCard(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new DoctorCardResponse(rs.getLong("id"), rs.getString("full_name"),
                 rs.getLong("specialty_id"), rs.getString("specialty_name"),
@@ -847,6 +853,7 @@ public final class Services {
                 rs.getDouble("rating"), rs.getInt("review_count"));
     }
 
+    // ResultSet -> запись.
     private static AppointmentRow mapAppointment(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new AppointmentRow(rs.getLong("id"), rs.getLong("client_id"), rs.getString("client_name"),
                 rs.getLong("doctor_id"), rs.getString("doctor_name"), rs.getString("specialty_name"),
@@ -854,6 +861,7 @@ public final class Services {
                 rs.getString("status"), rs.getString("cancel_reason"), rs.getString("created_at"));
     }
 
+    // ResultSet -> отзыв.
     private static ReviewRow mapReview(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new ReviewRow(rs.getLong("id"), rs.getLong("appointment_id"), rs.getLong("client_id"),
                 rs.getString("client_name"), rs.getLong("doctor_id"), rs.getString("doctor_name"),
@@ -861,6 +869,7 @@ public final class Services {
                 rs.getString("comment"), rs.getString("status"), rs.getString("created_at"), rs.getString("moderated_at"));
     }
 
+    // Статус записи на русском.
     private static String statusTitle(String status) {
         return switch (status) {
             case "BOOKED" -> "Запланирован";
@@ -870,6 +879,7 @@ public final class Services {
         };
     }
 
+    // Статус отзыва на русском.
     private static String reviewTitle(String status) {
         return switch (status) {
             case "PENDING" -> "На модерации";
@@ -879,6 +889,7 @@ public final class Services {
         };
     }
 
+    // Проверяет обязательное поле.
     private static String required(String value, String field, String message, Map<String, String> errors) {
         if (value == null || value.isBlank()) {
             errors.put(field, message);
@@ -887,6 +898,7 @@ public final class Services {
         return value;
     }
 
+    // Нормализует и проверяет email.
     private static String validateEmail(String value, Map<String, String> errors) {
         String email = required(value, "email", "Укажите email", errors).trim().toLowerCase(Locale.ROOT);
         if (!email.isEmpty() && !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
@@ -895,12 +907,14 @@ public final class Services {
         return email;
     }
 
+    // Бросает 400 с fieldErrors.
     private static void failValidation(Map<String, String> errors) {
         if (!errors.isEmpty()) {
             throw new Web.ApiException(400, "VALIDATION_ERROR", "Проверьте заполнение полей", errors);
         }
     }
 
+    // Пустую строку превращает в null.
     private static String trimToNull(String value) {
         if (value == null) {
             return null;
@@ -909,14 +923,17 @@ public final class Services {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    // Текущее время в формате БД.
     private static String now() {
         return LocalDateTime.now().withSecond(0).withNano(0).format(FORMATTER);
     }
 
+    // Текущее время без секунд.
     private static LocalDateTime nowDateTime() {
         return LocalDateTime.now().withSecond(0).withNano(0);
     }
 
+    // Парсит дату YYYY-MM-DD.
     private static LocalDate parseDate(String value, Map<String, String> errors) {
         try {
             return LocalDate.parse(value, DATE);
@@ -926,6 +943,7 @@ public final class Services {
         }
     }
 
+    // Парсит время HH:MM.
     private static LocalTime parseTime(String value, String field, Map<String, String> errors) {
         try {
             return LocalTime.parse(value);
@@ -935,6 +953,7 @@ public final class Services {
         }
     }
 
+    // Ошибка 400 для неверного интервала.
     private static Web.ApiException invalidSlot(String message) {
         return new Web.ApiException(400, "INVALID_SLOT_INTERVAL", message);
     }
