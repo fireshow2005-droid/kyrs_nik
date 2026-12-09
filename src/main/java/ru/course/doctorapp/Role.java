@@ -1,5 +1,8 @@
 /*
- * FILE: Role.java | ROLE: CLIENT / DOCTOR / ADMIN
+ * ФАЙЛ: Role.java — роли доступа.
+ * ЗНАЧЕНИЯ: CLIENT (клиент), DOCTOR (врач), ADMIN (администратор).
+ * ЗАЧЕМ: не передавать роль произвольной строкой; parse() читает роль из БД.
+ * ПОИСК: [ROLE]
  */
 
 package ru.course.doctorapp;

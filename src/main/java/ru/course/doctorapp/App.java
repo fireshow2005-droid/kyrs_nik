@@ -1,6 +1,8 @@
 /*
- * FILE: App.java | ROLE: composition root + HTTP dispatch
- * FIND: [APP] composition | [HTTP] dispatch | [PAGE] role guard
+ * ФАЙЛ: App.java — корень сборки и единый HTTP-обработчик.
+ * ЧТО СОБИРАЕТ: Db, Sessions, Seeder, шесть сервисов, Api и HttpServer.
+ * ЕЩЁ: отделяет API от статики и закрывает HTML-кабинеты по роли.
+ * ПОИСК: [APP] сборка | [HTTP] разделение | [PAGE] защита страниц
  */
 
 package ru.course.doctorapp;
@@ -33,7 +35,7 @@ public final class App implements AutoCloseable {
 
     private final int port;
 
-    // [APP] composition root
+    // [APP] ручная сборка зависимостей
     public App(String dbPath, int requestedPort) {
 
         this.db = new Db(dbPath);
@@ -79,7 +81,7 @@ public final class App implements AutoCloseable {
         return "http://localhost:" + port;
     }
 
-    // [HTTP] split API / static
+    // [HTTP] разделение API и статики
     private void handle(HttpExchange exchange) throws IOException {
         try {
             String path = exchange.getRequestURI().getPath();
@@ -145,7 +147,7 @@ public final class App implements AutoCloseable {
         exchange.close();
     }
 
-    // [PAGE] role guard
+    // [PAGE] проверка роли для HTML-кабинета
     private static Role pageRole(String path) {
         if (CLIENT_PAGES.contains(path)) return Role.CLIENT;
         if (DOCTOR_PAGES.contains(path)) return Role.DOCTOR;

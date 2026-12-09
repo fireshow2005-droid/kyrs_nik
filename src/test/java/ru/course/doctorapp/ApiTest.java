@@ -1,6 +1,8 @@
 /*
- * FILE: ApiTest.java | ROLE: 6 integration tests
- * FIND: [TEST] public | auth | booking | schedule | admin | roles
+ * ФАЙЛ: ApiTest.java — шесть интеграционных тестов.
+ * КАК РАБОТАЕТ: JUnit поднимает настоящее приложение на случайном порту
+ * и отправляет HTTP-запросы через Java HttpClient.
+ * ПОИСК: [TEST] страницы | авторизация | запись | расписание | админ | роли
  */
 
 package ru.course.doctorapp;
@@ -61,7 +63,7 @@ class ApiTest {
 
     
     @Test
-    // [TEST] public pages + documents
+    // [TEST] публичные страницы и документы
     void publicDoctorPageAndDocumentsWorkWithoutLogin() throws Exception {
         HttpResponse<String> page = get("/doctor.html?id=2");
         assertEquals(200, page.statusCode());
@@ -79,7 +81,7 @@ class ApiTest {
 
     
     @Test
-    // [TEST] auth + cookie + roles
+    // [TEST] регистрация, cookie и роли
     void registrationLoginAndCookieSessionWork() throws Exception {
         String email = "test-" + UUID.randomUUID() + "@clinic.ru";
         HttpResponse<String> register = post("/api/auth/register", """
@@ -98,7 +100,7 @@ class ApiTest {
 
     
     @Test
-    // [TEST] booking + duplicate 409
+    // [TEST] запись и повторная запись: 409
     void clientCanBookAndDuplicateBookingIsRejected() throws Exception {
         login("client@clinic.ru", "client123");
         long slotId = firstPublicSlot(2);
@@ -113,7 +115,7 @@ class ApiTest {
 
     
     @Test
-    // [TEST] schedule + 403
+    // [TEST] расписание врача и 403 клиенту
     void doctorCanCreateScheduleAndClientCannotUseDoctorApi() throws Exception {
         login("doctor@clinic.ru", "doctor123");
         String date = LocalDate.now().plusDays(5).toString();
@@ -129,7 +131,7 @@ class ApiTest {
 
     
     @Test
-    // [TEST] admin create
+    // [TEST] создание специальности и врача
     void adminCanCreateSpecialtyAndDoctor() throws Exception {
         login("admin@clinic.ru", "admin123");
         HttpResponse<String> specialty = post("/api/admin/specialties",
@@ -150,7 +152,7 @@ class ApiTest {
 
     
     @Test
-    // [TEST] 401 / 403
+    // [TEST] гость получает 401, чужая роль — 403
     void guestGetsUnauthorizedForClientApiAndWrongRoleGetsForbidden() throws Exception {
         assertEquals(401, get("/api/client/appointments").statusCode());
         login("doctor@clinic.ru", "doctor123");

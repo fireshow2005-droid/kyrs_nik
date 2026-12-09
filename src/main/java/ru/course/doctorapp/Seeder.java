@@ -1,6 +1,8 @@
 /*
- * FILE: Seeder.java | ROLE: idempotent demo data
- * FIND: [SEED]
+ * ФАЙЛ: Seeder.java — идемпотентные демонстрационные данные.
+ * ЧТО СОЗДАЁТ: специальности, пользователей, слоты и документы врачей.
+ * ВАЖНО: повторный запуск не должен создавать дубликаты.
+ * ПОИСК: [SEED]
  */
 
 package ru.course.doctorapp;
@@ -21,7 +23,7 @@ public final class Seeder {
         this.db = db;
     }
 
-    // [SEED] specialties, users, slots, documents
+    // [SEED] специальности, пользователи, слоты, документы
     public void seed() {
         long therapist = specialty("Терапевт", "Первичная диагностика и лечение общих заболеваний");
         long cardiologist = specialty("Кардиолог", "Диагностика и лечение сердечно-сосудистых заболеваний");

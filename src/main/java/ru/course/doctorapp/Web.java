@@ -1,6 +1,8 @@
 /*
- * FILE: Web.java | ROLE: HTTP layer (Request, Response, Router, StaticFiles)
- * FIND: [HTTP] | [ROUTER] | [STATIC]
+ * ФАЙЛ: Web.java — минимальный HTTP-слой без готового MVC-фреймворка.
+ * КОМПОНЕНТЫ: Request, Response, Router, StaticFiles и Handler.
+ * ЗАЧЕМ: разобрать HttpExchange, найти маршрут и отдать JSON или файл.
+ * ПОИСК: [HTTP] | [ROUTER] | [STATIC]
  */
 
 package ru.course.doctorapp;
@@ -59,7 +61,7 @@ public final class Web {
         void handle(Request request, Response response) throws Exception;
     }
 
-    // [HTTP] Request
+    // [HTTP] Request — разобранный запрос
     public static final class Request {
 
         private final String method;
@@ -138,7 +140,7 @@ public final class Web {
         }
     }
 
-    // [HTTP] Response
+    // [HTTP] Response — статус, заголовки и тело
     public static final class Response {
 
         private int status = 200;
@@ -218,7 +220,7 @@ public final class Web {
     public record Route(String method, String pattern, Role role, Handler handler) {
     }
 
-    // [ROUTER] routes + path params
+    // [ROUTER] маршруты и path-параметры
     public static final class Router {
 
         private final List<Route> routes = new ArrayList<>();
@@ -324,7 +326,7 @@ public final class Web {
         return URLDecoder.decode(value, StandardCharsets.UTF_8);
     }
 
-    // [STATIC] HTML/CSS/JS/PNG/PDF
+    // [STATIC] раздача HTML/CSS/JS/PNG/PDF
     public static final class StaticFiles {
         private StaticFiles() {
         }

@@ -1,6 +1,8 @@
 /*
- * FILE: Db.java | ROLE: JDBC + SQLite + transactions
- * FIND: [DB] query | transaction | schema
+ * ФАЙЛ: Db.java — тонкая обёртка над JDBC и SQLite.
+ * ЧТО ДЕЛАЕТ: открывает соединение, выполняет schema.sql, даёт query/update/insert
+ * и транзакцию. Все методы synchronized, потому что соединение одно.
+ * ПОИСК: [DB] запрос | транзакция | схема
  */
 
 package ru.course.doctorapp;
@@ -48,7 +50,7 @@ public final class Db implements AutoCloseable {
         }
     }
 
-    // [DB] SELECT
+    // [DB] SELECT-запросы и RowMapper
     public synchronized <T> List<T> query(String sql, RowMapper<T> mapper, Object... parameters) {
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -106,7 +108,7 @@ public final class Db implements AutoCloseable {
         }
     }
 
-    // [DB] transaction
+    // [DB] транзакция: commit или rollback
     public synchronized <T> T transaction(Work<T> work) {
         try {
 
@@ -151,7 +153,7 @@ public final class Db implements AutoCloseable {
         }
     }
 
-    // [DB] schema.sql
+    // [DB] создание схемы из schema.sql
     private void createSchema() throws IOException, SQLException {
 
         String schema;

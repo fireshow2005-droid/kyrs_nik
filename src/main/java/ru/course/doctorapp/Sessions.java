@@ -1,6 +1,8 @@
 /*
- * FILE: Sessions.java | ROLE: in-memory sessions + TTL
- * FIND: [SESSION] create | find | remove
+ * ФАЙЛ: Sessions.java — серверные сессии в памяти.
+ * КАК РАБОТАЕТ: SecureRandom создаёт токен, ConcurrentHashMap хранит
+ * пользователя и время истечения; браузер получает только cookie SESSION.
+ * ПОИСК: [SESSION] создание | поиск | удаление
  */
 
 package ru.course.doctorapp;
@@ -29,7 +31,7 @@ public final class Sessions {
         this.ttlSeconds = ttlSeconds;
     }
 
-    // [SESSION] generate token
+    // [SESSION] генерация токена и запись в Map
     public String create(User user) {
 
         byte[] bytes = new byte[32];
@@ -41,7 +43,7 @@ public final class Sessions {
         return token;
     }
 
-    // [SESSION] find + TTL check
+    // [SESSION] поиск токена и проверка TTL
     public User find(String token) {
         if (token == null || token.isBlank()) {
             return null;

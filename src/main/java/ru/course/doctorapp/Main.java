@@ -1,5 +1,8 @@
 /*
- * FILE: Main.java | ENTRY: main | ENV: PORT, APP_DB
+ * ФАЙЛ: Main.java — точка входа приложения.
+ * ЧТО ДЕЛАЕТ: читает PORT и APP_DB, создаёт App, запускает HTTP-сервер
+ * и регистрирует shutdown hook для корректной остановки.
+ * ПОИСК: [MAIN]
  */
 
 package ru.course.doctorapp;

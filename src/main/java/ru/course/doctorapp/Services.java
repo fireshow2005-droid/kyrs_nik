@@ -1,7 +1,8 @@
 /*
- * FILE: Services.java | ROLE: business logic + SQL
- * FIND: [SERVICE] Auth | Doctor | Schedule | Appointment | Review | Statistics
- *       [SQL] base SELECT | [HELPER]
+ * ФАЙЛ: Services.java — бизнес-логика и SQL.
+ * СЕРВИСЫ: Auth, Doctor, Schedule, Appointment, Review, Statistics.
+ * ПРАВИЛО: SQL находится рядом с операцией; ORM и отдельного слоя репозиториев нет.
+ * ПОИСК: [SERVICE] | [SQL] | [HELPER]
  */
 
 package ru.course.doctorapp;
@@ -59,7 +60,7 @@ public final class Services {
     ) {
     }
 
-    // [SERVICE] AuthService
+    // [SERVICE] AuthService — регистрация, вход, профиль
     public static final class AuthService {
         private final Db db;
 
@@ -67,6 +68,7 @@ public final class Services {
             this.db = db;
         }
 
+        // Регистрация: проверка полей, уникальность email, BCrypt и INSERT users.
         public UserRow register(RegisterRequest request) {
             Map<String, String> errors = new LinkedHashMap<>();
             String email = validateEmail(request == null ? null : request.email(), errors);
@@ -88,6 +90,7 @@ public final class Services {
             return userById(id);
         }
 
+        // Вход: поиск по email, BCrypt.checkpw и проверка is_active.
         public UserRow login(LoginRequest request) {
             Map<String, String> errors = new LinkedHashMap<>();
             String email = validateEmail(request == null ? null : request.email(), errors);
@@ -132,7 +135,7 @@ public final class Services {
         }
     }
 
-    // [SERVICE] DoctorService
+    // [SERVICE] DoctorService — каталог, врачи, документы
     public static final class DoctorService {
         private final Db db;
 
@@ -292,7 +295,7 @@ public final class Services {
             }
         }
 
-        // [SQL] doctor card + rating
+        // [SQL] карточка врача с рейтингом
         private static final String BASE_DOCTOR_SELECT = """
                 SELECT u.id, u.full_name, dp.specialty_id, s.name AS specialty_name,
                        dp.experience_years, dp.bio, dp.photo_url,
@@ -305,7 +308,7 @@ public final class Services {
                 """;
     }
 
-    // [SERVICE] ScheduleService
+    // [SERVICE] ScheduleService — слоты и расписание
     public static final class ScheduleService {
         private final Db db;
         private final DoctorService doctors;
@@ -417,7 +420,7 @@ public final class Services {
         }
     }
 
-    // [SERVICE] AppointmentService
+    // [SERVICE] AppointmentService — запись, отмена, перенос, завершение
     public static final class AppointmentService {
         private final Db db;
 
@@ -425,6 +428,7 @@ public final class Services {
             this.db = db;
         }
 
+        // Запись: проверка слота, врача, пересечений; INSERT записи и события.
         public AppointmentResponse create(long clientId, long slotId) {
             return db.transaction(() -> {
                 SlotRow slot = slot(slotId);
@@ -467,6 +471,7 @@ public final class Services {
                     rs -> mapAppointment(rs)).stream().map(row -> response(row, Role.ADMIN, 0)).toList();
         }
 
+        // Отмена: проверка владельца и правила 2 часов; UPDATE и событие.
         public AppointmentResponse cancel(long id, long actorId, Role role, String reason) {
             return db.transaction(() -> {
                 AppointmentRow row = require(id);
@@ -494,6 +499,7 @@ public final class Services {
             });
         }
 
+        // Перенос: тот же врач, свободный будущий слот, без пересечения.
         public AppointmentResponse reschedule(long id, long actorId, Role role, long newSlotId) {
             return db.transaction(() -> {
                 if (role == Role.DOCTOR) {
@@ -531,6 +537,7 @@ public final class Services {
             });
         }
 
+        // Завершение: только врач-владелец и только после ends_at.
         public AppointmentResponse complete(long id, long doctorId) {
             return db.transaction(() -> {
                 AppointmentRow row = require(id);
@@ -622,7 +629,7 @@ public final class Services {
             return new Web.ApiException(409, "APPOINTMENT_NOT_ACTIVE", "Действие доступно только для активной записи");
         }
 
-        // [SQL] appointment + joins
+        // [SQL] запись с JOIN клиента, врача и слота
         private static final String BASE_APPOINTMENT = """
                 SELECT a.id, a.client_id, cu.full_name AS client_name, a.doctor_id, du.full_name AS doctor_name,
                        sp.name AS specialty_name, a.slot_id, s.starts_at, s.ends_at, a.status,
@@ -636,7 +643,7 @@ public final class Services {
                 """;
     }
 
-    // [SERVICE] ReviewService
+    // [SERVICE] ReviewService — отзывы и модерация
     public static final class ReviewService {
         private final Db db;
 
@@ -644,6 +651,7 @@ public final class Services {
             this.db = db;
         }
 
+        // Отзыв: только после COMPLETED, один раз, начальный статус PENDING.
         public ReviewResponse create(long clientId, long appointmentId, CreateReviewRequest request) {
             AppointmentRow appointment = appointment(appointmentId);
             if (appointment.clientId() != clientId) {
@@ -709,6 +717,7 @@ public final class Services {
                     rs -> mapReview(rs), value).stream().map(row -> response(row, false)).toList();
         }
 
+        // Модерация: PENDING -> APPROVED или REJECTED.
         public ReviewResponse moderate(long id, long adminId, boolean approve) {
             ReviewRow review = require(id);
             if (!"PENDING".equals(review.status())) {
@@ -771,7 +780,7 @@ public final class Services {
             }
         }
 
-        // [SQL] review + joins
+        // [SQL] отзыв с JOIN клиента, врача и слота
         private static final String BASE_REVIEW = """
                 SELECT r.id, r.appointment_id, r.client_id, cu.full_name AS client_name,
                        r.doctor_id, du.full_name AS doctor_name, sp.name AS specialty_name,
@@ -786,7 +795,7 @@ public final class Services {
                 """;
     }
 
-    // [SERVICE] StatisticsService
+    // [SERVICE] StatisticsService — статистика
     public static final class StatisticsService {
         private final Db db;
 
@@ -824,7 +833,7 @@ public final class Services {
     private record Period(String from, String toExclusive) {
     }
 
-    // [HELPER] ResultSet mappers + validation
+    // [HELPER] мапперы ResultSet и валидация
     private static UserRow mapUser(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new UserRow(rs.getLong("id"), rs.getString("email"), rs.getString("password_hash"),
                 rs.getString("full_name"), rs.getString("phone"), Role.parse(rs.getString("role")),

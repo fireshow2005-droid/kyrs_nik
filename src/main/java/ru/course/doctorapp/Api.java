@@ -1,7 +1,8 @@
 /*
- * FILE: Api.java | ROLE: routes + role checks
- * FLOW: App.handle -> Api.handle -> Router -> Services
- * FIND: [AUTH] [PUBLIC] [CLIENT] [DOCTOR] [ADMIN] [HELPERS]
+ * ФАЙЛ: Api.java — все HTTP-маршруты и проверка ролей.
+ * ЦЕПОЧКА: App.handle -> Api.handle -> Router.match -> проверка роли -> сервис.
+ * ВАЖНО: для защищённого маршрута сессия и роль проверяются до обработчика.
+ * ПОИСК: [AUTH] [PUBLIC] [CLIENT] [DOCTOR] [ADMIN] [HELPERS]
  */
 
 package ru.course.doctorapp;
@@ -49,6 +50,7 @@ public final class Api {
         return router;
     }
 
+    // Точка входа API: найти маршрут, проверить сессию и роль, вызвать обработчик.
     public void handle(HttpExchange exchange) throws Exception {
         Web.Request request = Web.readRequest(exchange);
         Web.Response response = new Web.Response();
@@ -90,9 +92,10 @@ public final class Api {
         response.send(exchange);
     }
 
+    // Регистрация всех маршрутов: auth, public, client, doctor, admin.
     private void register() {
 
-        // [AUTH] register / login / logout / me
+        // [AUTH] регистрация, вход, выход и /me
         router.post("/api/auth/register", null, (request, response) -> {
             UserRow user = auth.register(request.json(RegisterRequest.class));
             startSession(response, user);
@@ -118,7 +121,7 @@ public final class Api {
             response.json(auth.response(user));
         });
 
-        // [PUBLIC] catalog without login
+        // [PUBLIC] публичный каталог без входа
         router.get("/api/public/specialties", null, (request, response) -> response.json(doctors.specialties()));
 
         router.get("/api/public/doctors", null, (request, response) -> {
@@ -135,7 +138,7 @@ public final class Api {
         router.get("/api/public/doctors/{id}/reviews", null, (request, response) ->
                 response.json(reviews.publicReviews(id(request))));
 
-        // [CLIENT] Role.CLIENT
+        // [CLIENT] маршруты клиента
         router.get("/api/client/profile", Role.CLIENT, (request, response) ->
                 response.json(auth.response(auth.userById(requireUser(request).id()))));
         router.get("/api/client/appointments", Role.CLIENT, (request, response) ->
@@ -163,7 +166,7 @@ public final class Api {
         router.put("/api/client/reviews/{id}", Role.CLIENT, (request, response) ->
                 response.json(reviews.update(requireUser(request).id(), id(request), request.json(CreateReviewRequest.class))));
 
-        // [DOCTOR] Role.DOCTOR
+        // [DOCTOR] маршруты врача
         router.get("/api/doctor/profile", Role.DOCTOR, (request, response) ->
                 response.json(auth.response(auth.userById(requireUser(request).id()))));
         router.get("/api/doctor/appointments", Role.DOCTOR, (request, response) ->
@@ -192,7 +195,7 @@ public final class Api {
         router.get("/api/doctor/statistics", Role.DOCTOR, (request, response) ->
                 response.json(statistics.doctor(requireUser(request).id())));
 
-        // [ADMIN] Role.ADMIN
+        // [ADMIN] маршруты администратора
         router.get("/api/admin/profile", Role.ADMIN, (request, response) ->
                 response.json(auth.response(auth.userById(requireUser(request).id()))));
         router.get("/api/admin/appointments", Role.ADMIN, (request, response) ->
@@ -247,7 +250,7 @@ public final class Api {
         response.cookie("SESSION", token, sessions.ttlSeconds());
     }
 
-    // [HELPERS] session / path id / reason
+    // [HELPERS] сессия, id из пути, причина отмены
     private Sessions.User requireUser(Web.Request request) {
         Sessions.User user = request.user();
         if (user == null) {

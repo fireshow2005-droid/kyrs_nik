@@ -1,6 +1,8 @@
 /*
- * FILE: Dtos.java | ROLE: JSON DTO (Java records)
- * FIND: Request DTO | Response DTO | ApiError
+ * ФАЙЛ: Dtos.java — JSON-контракты API.
+ * ЧТО ВНУТРИ: request-DTO читаются Jackson из тела, response-DTO уходят клиенту.
+ * ОСОБЕННОСТЬ: это Java record без Jackson-аннотаций; имена полей совпадают с JSON.
+ * ПОИСК: [DTO] ответы | запросы | ошибка
  */
 
 package ru.course.doctorapp;
@@ -12,7 +14,7 @@ public final class Dtos {
     private Dtos() {
     }
 
-    // [DTO] responses
+    // [DTO] ответы API
     public record UserResponse(
             long id,
             String email,
@@ -146,7 +148,7 @@ public final class Dtos {
     public record GenerateSlotsResponse(int created, int skipped) {
     }
 
-    // [DTO] requests
+    // [DTO] тела запросов
     public record RegisterRequest(String email, String password, String fullName, String phone) {
     }
 
@@ -199,7 +201,7 @@ public final class Dtos {
     ) {
     }
 
-    // [DTO] error
+    // [DTO] единый формат ошибки
     public record ApiError(String code, String message, Map<String, String> fieldErrors) {
     }
 }
