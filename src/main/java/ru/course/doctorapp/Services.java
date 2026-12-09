@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import static ru.course.doctorapp.Dtos.*;
+import ru.course.doctorapp.dto.*;
 
 public final class Services {
 

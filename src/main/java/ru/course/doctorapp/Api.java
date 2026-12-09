@@ -11,7 +11,7 @@ import com.sun.net.httpserver.HttpExchange;
 
 import java.util.List;
 
-import static ru.course.doctorapp.Dtos.*;
+import ru.course.doctorapp.dto.*;
 import static ru.course.doctorapp.Services.*;
 
 public final class Api {

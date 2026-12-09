@@ -407,7 +407,7 @@ SQLite (data/app.db)
 | `Db` | JDBC, schema.sql, транзакции |
 | `Sessions` | сессии и cookie |
 | `Web` | Request/Response, роутер, статика |
-| `Dtos` | JSON-контракты |
+| `dto/*.java` | JSON-контракты: 23 отдельных record |
 | `Seeder` | демо-данные |
 | `Role` | роли |
 
