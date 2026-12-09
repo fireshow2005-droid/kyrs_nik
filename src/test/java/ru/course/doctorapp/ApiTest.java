@@ -1,5 +1,13 @@
 package ru.course.doctorapp;
 
+/*
+ * FILE: ApiTest.java
+ * ROLE: 6 интеграционных тестов реального HTTP API.
+ * TECHNOLOGIES: JUnit 5 (@Test/@BeforeEach/@AfterEach/@TempDir),
+ *               Java HttpClient, Jackson, временная SQLite.
+ * IMPORTANT: тесты поднимают настоящий App на случайном порту, а не MockMvc.
+ */
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
@@ -7,8 +15,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.net.CookieManager;
-import java.net.CookiePolicy;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -22,16 +28,31 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ApiTest {
 
+    /** Jackson для проверки JSON-ответов. */
     private static final ObjectMapper JSON = new ObjectMapper();
 
+    /** JUnit создаёт отдельную временную папку на каждый тест. */
     @TempDir
     Path tempDir;
 
+    /** Настоящее приложение с реальным HttpServer. */
     private App app;
+
+    /** Стандартный HTTP-клиент JDK. */
     private HttpClient client;
+
+    /** Базовый URL тестового сервера. */
     private String base;
+
+    /** Cookie SESSION, которую вручную передаём в следующие запросы. */
     private String sessionCookie;
 
+    /**
+     * Перед каждым тестом:
+     * - временная SQLite-база;
+     * - порт 0 => свободный порт;
+     * - запуск App.
+     */
     @BeforeEach
     void setUp() {
         app = new App(tempDir.resolve("app.db").toString(), 0).start();
@@ -39,11 +60,13 @@ class ApiTest {
         client = HttpClient.newHttpClient();
     }
 
+    /** После каждого теста останавливаем сервер и закрываем БД. */
     @AfterEach
     void tearDown() {
         app.close();
     }
 
+    /** Публичная страница, 5 документов и PNG/PDF доступны без cookie. */
     @Test
     void publicDoctorPageAndDocumentsWorkWithoutLogin() throws Exception {
         HttpResponse<String> page = get("/doctor.html?id=2");
@@ -60,6 +83,7 @@ class ApiTest {
         assertEquals(200, get("/documents/doctors/ivanova-certificate.pdf").statusCode());
     }
 
+    /** Регистрация, cookie, /me и роли: клиент не должен получать админку. */
     @Test
     void registrationLoginAndCookieSessionWork() throws Exception {
         String email = "test-" + UUID.randomUUID() + "@clinic.ru";
@@ -77,6 +101,7 @@ class ApiTest {
         assertEquals(200, get("/api/client/appointments").statusCode());
     }
 
+    /** Запись на слот и 409 SLOT_IS_BOOKED при повторной попытке. */
     @Test
     void clientCanBookAndDuplicateBookingIsRejected() throws Exception {
         login("client@clinic.ru", "client123");
@@ -90,6 +115,7 @@ class ApiTest {
         assertEquals("SLOT_IS_BOOKED", JSON.readTree(second.body()).get("code").asText());
     }
 
+    /** Врач генерирует слоты; клиент получает 403 на врачебном API. */
     @Test
     void doctorCanCreateScheduleAndClientCannotUseDoctorApi() throws Exception {
         login("doctor@clinic.ru", "doctor123");
@@ -104,6 +130,7 @@ class ApiTest {
         assertEquals(403, get("/api/doctor/statistics").statusCode());
     }
 
+    /** Администратор создаёт специальность и врача, статистика доступна. */
     @Test
     void adminCanCreateSpecialtyAndDoctor() throws Exception {
         login("admin@clinic.ru", "admin123");
@@ -123,6 +150,7 @@ class ApiTest {
         assertEquals(email, JSON.readTree(doctor.body()).get("email").asText());
     }
 
+    /** Гость — 401, врач на клиентском API — 403. */
     @Test
     void guestGetsUnauthorizedForClientApiAndWrongRoleGetsForbidden() throws Exception {
         assertEquals(401, get("/api/client/appointments").statusCode());
@@ -130,6 +158,7 @@ class ApiTest {
         assertEquals(403, get("/api/client/appointments").statusCode());
     }
 
+    /** Выполняет вход и запоминает выданную cookie SESSION. */
     private void login(String email, String password) throws Exception {
         HttpResponse<String> response = post("/api/auth/login",
                 "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}");
@@ -137,12 +166,17 @@ class ApiTest {
         rememberCookie(response);
     }
 
+    /**
+     * Достаёт из Set-Cookie только пару SESSION=..., без Path/HttpOnly,
+     * и вручную отправляет её в последующих запросах.
+     */
     private void rememberCookie(HttpResponse<String> response) {
         sessionCookie = response.headers().firstValue("Set-Cookie")
                 .map(value -> value.split(";", 2)[0])
                 .orElse(null);
     }
 
+    /** Берёт первый свободный слот врача из публичного API. */
     private long firstPublicSlot(long doctorId) throws Exception {
         HttpResponse<String> response = get("/api/public/doctors/" + doctorId + "/slots");
         assertEquals(200, response.statusCode());
@@ -151,6 +185,7 @@ class ApiTest {
         return slots.get(0).get("id").asLong();
     }
 
+    /** GET-запрос с текущей cookie. */
     private HttpResponse<String> get(String path) throws Exception {
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(base + path)).GET();
         if (sessionCookie != null) {
@@ -159,6 +194,7 @@ class ApiTest {
         return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
     }
 
+    /** POST JSON-запроса с текущей cookie. */
     private HttpResponse<String> post(String path, String body) throws Exception {
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(base + path))
                 .header("Content-Type", "application/json")

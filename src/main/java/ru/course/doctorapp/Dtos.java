@@ -1,5 +1,12 @@
 package ru.course.doctorapp;
 
+/*
+ * FILE: Dtos.java
+ * ROLE: все JSON-контракты API в одном месте.
+ * TECHNOLOGIES: Java record + Jackson (без @JsonProperty — имена совпадают).
+ * RULE: request-записи читаются из тела, response-записи уходят клиенту.
+ */
+
 import java.util.Map;
 
 /**
@@ -10,9 +17,11 @@ import java.util.Map;
  */
 public final class Dtos {
 
+    /** Утилитарный класс: только вложенные record, экземпляр не нужен. */
     private Dtos() {
     }
 
+    // ---------- Ответы по пользователю ----------
     public record UserResponse(
             long id,
             String email,
@@ -23,6 +32,7 @@ public final class Dtos {
     ) {
     }
 
+    // ---------- Публичный каталог и админская карточка врача ----------
     public record DoctorCardResponse(
             long id,
             String fullName,
@@ -50,6 +60,7 @@ public final class Dtos {
     ) {
     }
 
+    // ---------- Документы: IMAGE или PDF ----------
     public record DoctorDocumentResponse(
             long id,
             String title,
@@ -59,6 +70,7 @@ public final class Dtos {
     ) {
     }
 
+    // ---------- Слоты и записи ----------
     public record SlotResponse(
             long id,
             long doctorId,
@@ -88,6 +100,7 @@ public final class Dtos {
     ) {
     }
 
+    // ---------- Отзывы: полный и публичный ответ ----------
     public record ReviewResponse(
             long id,
             long appointmentId,
@@ -116,6 +129,7 @@ public final class Dtos {
     ) {
     }
 
+    // ---------- Справочники и статистика ----------
     public record SpecialtyResponse(long id, String name, String description) {
     }
 
@@ -146,6 +160,7 @@ public final class Dtos {
     public record GenerateSlotsResponse(int created, int skipped) {
     }
 
+    // ---------- Request-DTO: тело POST/PUT ----------
     public record RegisterRequest(String email, String password, String fullName, String phone) {
     }
 
@@ -198,6 +213,13 @@ public final class Dtos {
     ) {
     }
 
+    /**
+     * Единый формат ошибки API.
+     *
+     * @param code        машинный код для frontend
+     * @param message     текст для пользователя
+     * @param fieldErrors ошибки конкретных полей
+     */
     public record ApiError(String code, String message, Map<String, String> fieldErrors) {
     }
 }
