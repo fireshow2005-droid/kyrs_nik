@@ -1,25 +1,29 @@
 /*
- * ФАЙЛ: Api.java — все HTTP-маршруты и проверка ролей.
- * ЦЕПОЧКА: App.handle -> Api.handle -> Router.match -> проверка роли -> сервис.
- * ВАЖНО: для защищённого маршрута сессия и роль проверяются до обработчика.
- * ПОИСК: [AUTH] [PUBLIC] [CLIENT] [DOCTOR] [ADMIN] [HELPERS]
+ * Р¤РђР™Р›: Api.java вЂ” РІСЃРµ HTTP-РјР°СЂС€СЂСѓС‚С‹ Рё РїСЂРѕРІРµСЂРєР° СЂРѕР»РµР№.
+ * Р¦Р•РџРћР§РљРђ: App.handle -> Api.handle -> Router.match -> РїСЂРѕРІРµСЂРєР° СЂРѕР»Рё -> СЃРµСЂРІРёСЃ.
+ * Р’РђР–РќРћ: РґР»СЏ Р·Р°С‰РёС‰С‘РЅРЅРѕРіРѕ РјР°СЂС€СЂСѓС‚Р° СЃРµСЃСЃРёСЏ Рё СЂРѕР»СЊ РїСЂРѕРІРµСЂСЏСЋС‚СЃСЏ РґРѕ РѕР±СЂР°Р±РѕС‚С‡РёРєР°.
+ * РџРћРРЎРљ: [AUTH] [PUBLIC] [CLIENT] [DOCTOR] [ADMIN] [HELPERS]
  */
 
-package ru.course.doctorapp;
+package ru.course.doctorapp.api;
 
 import com.sun.net.httpserver.HttpExchange;
 
+import ru.course.doctorapp.Role;
+import ru.course.doctorapp.dto.*;
+import ru.course.doctorapp.service.*;
+import ru.course.doctorapp.session.Sessions;
+import ru.course.doctorapp.web.*;
+
 import java.util.List;
 
-import ru.course.doctorapp.dto.*;
-import static ru.course.doctorapp.Services.*;
 
 public final class Api {
 
-    // Таблица маршрутов.
-    private final Web.Router router = new Web.Router();
+    // РўР°Р±Р»РёС†Р° РјР°СЂС€СЂСѓС‚РѕРІ.
+    private final Router router = new Router();
 
-    // Хранилище cookie-сессий.
+    // РҐСЂР°РЅРёР»РёС‰Рµ cookie-СЃРµСЃСЃРёР№.
     private final Sessions sessions;
 
     private final AuthService auth;
@@ -29,7 +33,7 @@ public final class Api {
     private final ReviewService reviews;
     private final StatisticsService statistics;
 
-    // Получает сервисы из App и регистрирует маршруты.
+    // РџРѕР»СѓС‡Р°РµС‚ СЃРµСЂРІРёСЃС‹ РёР· App Рё СЂРµРіРёСЃС‚СЂРёСЂСѓРµС‚ РјР°СЂС€СЂСѓС‚С‹.
     public Api(
             Sessions sessions,
             AuthService auth,
@@ -49,21 +53,21 @@ public final class Api {
         register();
     }
 
-    // Отдаёт Router наружу.
-    public Web.Router router() {
+    // РћС‚РґР°С‘С‚ Router РЅР°СЂСѓР¶Сѓ.
+    public Router router() {
         return router;
     }
 
-    // Точка входа API: найти маршрут, проверить сессию и роль, вызвать обработчик.
+    // РўРѕС‡РєР° РІС…РѕРґР° API: РЅР°Р№С‚Рё РјР°СЂС€СЂСѓС‚, РїСЂРѕРІРµСЂРёС‚СЊ СЃРµСЃСЃРёСЋ Рё СЂРѕР»СЊ, РІС‹Р·РІР°С‚СЊ РѕР±СЂР°Р±РѕС‚С‡РёРє.
     public void handle(HttpExchange exchange) throws Exception {
-        Web.Request request = Web.readRequest(exchange);
-        Web.Response response = new Web.Response();
+        Request request = Request.readRequest(exchange);
+        Response response = new Response();
 
-        Web.Match match = router.match(request.method(), request.path());
+        Match match = router.match(request.method(), request.path());
         if (match == null) {
 
             response.status(404);
-            response.json(new ApiError("NOT_FOUND", "Маршрут не найден", java.util.Map.of()));
+            response.json(new ApiError("NOT_FOUND", "РњР°СЂС€СЂСѓС‚ РЅРµ РЅР°Р№РґРµРЅ", java.util.Map.of()));
             response.send(exchange);
             return;
         }
@@ -74,16 +78,16 @@ public final class Api {
             if (match.route().role() != null) {
                 Sessions.User user = sessions.find(request.cookie("SESSION"));
                 if (user == null) {
-                    throw new Web.ApiException(401, "UNAUTHORIZED", "Требуется вход в систему");
+                    throw new ApiException(401, "UNAUTHORIZED", "РўСЂРµР±СѓРµС‚СЃСЏ РІС…РѕРґ РІ СЃРёСЃС‚РµРјСѓ");
                 }
                 if (user.role() != match.route().role()) {
-                    throw new Web.ApiException(403, "FORBIDDEN", "Недостаточно прав");
+                    throw new ApiException(403, "FORBIDDEN", "РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ РїСЂР°РІ");
                 }
 
                 request.user(user);
             }
             match.route().handler().handle(request, response);
-        } catch (Web.ApiException exception) {
+        } catch (ApiException exception) {
 
             response.status(exception.status());
             response.json(new ApiError(exception.code(), exception.getMessage(), exception.fieldErrors()));
@@ -91,15 +95,15 @@ public final class Api {
 
             exception.printStackTrace();
             response.status(500);
-            response.json(new ApiError("INTERNAL_ERROR", "Внутренняя ошибка сервера", java.util.Map.of()));
+            response.json(new ApiError("INTERNAL_ERROR", "Р’РЅСѓС‚СЂРµРЅРЅСЏСЏ РѕС€РёР±РєР° СЃРµСЂРІРµСЂР°", java.util.Map.of()));
         }
         response.send(exchange);
     }
 
-    // Регистрация всех маршрутов: auth, public, client, doctor, admin.
+    // Р РµРіРёСЃС‚СЂР°С†РёСЏ РІСЃРµС… РјР°СЂС€СЂСѓС‚РѕРІ: auth, public, client, doctor, admin.
     private void register() {
 
-        // [AUTH] регистрация, вход, выход и /me
+        // [AUTH] СЂРµРіРёСЃС‚СЂР°С†РёСЏ, РІС…РѕРґ, РІС‹С…РѕРґ Рё /me
         router.post("/api/auth/register", null, (request, response) -> {
             UserRow user = auth.register(request.json(RegisterRequest.class));
             startSession(response, user);
@@ -119,13 +123,13 @@ public final class Api {
         router.get("/api/auth/me", null, (request, response) -> {
             Sessions.User session = sessions.find(request.cookie("SESSION"));
             if (session == null) {
-                throw new Web.ApiException(401, "UNAUTHORIZED", "Требуется вход в систему");
+                throw new ApiException(401, "UNAUTHORIZED", "РўСЂРµР±СѓРµС‚СЃСЏ РІС…РѕРґ РІ СЃРёСЃС‚РµРјСѓ");
             }
             UserRow user = auth.userById(session.id());
             response.json(auth.response(user));
         });
 
-        // [PUBLIC] публичный каталог без входа
+        // [PUBLIC] РїСѓР±Р»РёС‡РЅС‹Р№ РєР°С‚Р°Р»РѕРі Р±РµР· РІС…РѕРґР°
         router.get("/api/public/specialties", null, (request, response) -> response.json(doctors.specialties()));
 
         router.get("/api/public/doctors", null, (request, response) -> {
@@ -142,7 +146,7 @@ public final class Api {
         router.get("/api/public/doctors/{id}/reviews", null, (request, response) ->
                 response.json(reviews.publicReviews(id(request))));
 
-        // [CLIENT] маршруты клиента
+        // [CLIENT] РјР°СЂС€СЂСѓС‚С‹ РєР»РёРµРЅС‚Р°
         router.get("/api/client/profile", Role.CLIENT, (request, response) ->
                 response.json(auth.response(auth.userById(requireUser(request).id()))));
         router.get("/api/client/appointments", Role.CLIENT, (request, response) ->
@@ -170,7 +174,7 @@ public final class Api {
         router.put("/api/client/reviews/{id}", Role.CLIENT, (request, response) ->
                 response.json(reviews.update(requireUser(request).id(), id(request), request.json(CreateReviewRequest.class))));
 
-        // [DOCTOR] маршруты врача
+        // [DOCTOR] РјР°СЂС€СЂСѓС‚С‹ РІСЂР°С‡Р°
         router.get("/api/doctor/profile", Role.DOCTOR, (request, response) ->
                 response.json(auth.response(auth.userById(requireUser(request).id()))));
         router.get("/api/doctor/appointments", Role.DOCTOR, (request, response) ->
@@ -199,7 +203,7 @@ public final class Api {
         router.get("/api/doctor/statistics", Role.DOCTOR, (request, response) ->
                 response.json(statistics.doctor(requireUser(request).id())));
 
-        // [ADMIN] маршруты администратора
+        // [ADMIN] РјР°СЂС€СЂСѓС‚С‹ Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂР°
         router.get("/api/admin/profile", Role.ADMIN, (request, response) ->
                 response.json(auth.response(auth.userById(requireUser(request).id()))));
         router.get("/api/admin/appointments", Role.ADMIN, (request, response) ->
@@ -249,38 +253,39 @@ public final class Api {
                 response.json(statistics.admin()));
     }
 
-    // Создаёт сессию и ставит cookie SESSION.
-    private void startSession(Web.Response response, UserRow user) {
+    // РЎРѕР·РґР°С‘С‚ СЃРµСЃСЃРёСЋ Рё СЃС‚Р°РІРёС‚ cookie SESSION.
+    private void startSession(Response response, UserRow user) {
         String token = sessions.create(new Sessions.User(user.id(), user.fullName(), user.role()));
         response.cookie("SESSION", token, sessions.ttlSeconds());
     }
 
-    // [HELPERS] сессия, id из пути, причина отмены
-    private Sessions.User requireUser(Web.Request request) {
+    // [HELPERS] СЃРµСЃСЃРёСЏ, id РёР· РїСѓС‚Рё, РїСЂРёС‡РёРЅР° РѕС‚РјРµРЅС‹
+    private Sessions.User requireUser(Request request) {
         Sessions.User user = request.user();
         if (user == null) {
-            throw new Web.ApiException(401, "UNAUTHORIZED", "Требуется вход в систему");
+            throw new ApiException(401, "UNAUTHORIZED", "РўСЂРµР±СѓРµС‚СЃСЏ РІС…РѕРґ РІ СЃРёСЃС‚РµРјСѓ");
         }
         return user;
     }
 
-    // Читает id из path-параметра.
-    private long id(Web.Request request) {
+    // Р§РёС‚Р°РµС‚ id РёР· path-РїР°СЂР°РјРµС‚СЂР°.
+    private long id(Request request) {
         return longParam(request, "id");
     }
 
-    // Парсит long; ошибка -> 400.
-    private long longParam(Web.Request request, String name) {
+    // РџР°СЂСЃРёС‚ long; РѕС€РёР±РєР° -> 400.
+    private long longParam(Request request, String name) {
         try {
             return Long.parseLong(request.param(name));
         } catch (Exception exception) {
-            throw new Web.ApiException(400, "VALIDATION_ERROR", "Некорректный идентификатор");
+            throw new ApiException(400, "VALIDATION_ERROR", "РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ");
         }
     }
 
-    // Причина отмены может отсутствовать.
-    private String optionalReason(Web.Request request) {
+    // РџСЂРёС‡РёРЅР° РѕС‚РјРµРЅС‹ РјРѕР¶РµС‚ РѕС‚СЃСѓС‚СЃС‚РІРѕРІР°С‚СЊ.
+    private String optionalReason(Request request) {
         CancelAppointmentRequest body = request.json(CancelAppointmentRequest.class);
         return body == null ? null : body.reason();
     }
 }
+

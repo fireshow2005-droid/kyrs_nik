@@ -5,8 +5,9 @@
  * ПОИСК: [SESSION] создание | поиск | удаление
  */
 
-package ru.course.doctorapp;
+package ru.course.doctorapp.session;
 
+import ru.course.doctorapp.Role;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;

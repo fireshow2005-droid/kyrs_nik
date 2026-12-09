@@ -1,11 +1,8 @@
 /*
- * ФАЙЛ: Db.java — тонкая обёртка над JDBC и SQLite.
- * ЧТО ДЕЛАЕТ: открывает соединение, выполняет schema.sql, даёт query/update/insert
- * и транзакцию. Все методы synchronized, потому что соединение одно.
- * ПОИСК: [DB] запрос | транзакция | схема
+ * БАЗА: JDBC, SQLite, транзакции.
  */
 
-package ru.course.doctorapp;
+package ru.course.doctorapp.db;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,18 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Db implements AutoCloseable {
-
-    // Превращает строку ResultSet в объект.
-    @FunctionalInterface
-    public interface RowMapper<T> {
-        T map(ResultSet resultSet) throws SQLException;
-    }
-
-    // Работа, которую выполняет транзакция.
-    @FunctionalInterface
-    public interface Work<T> {
-        T run() throws Exception;
-    }
 
     // Одно соединение SQLite на всё приложение.
     private final Connection connection;

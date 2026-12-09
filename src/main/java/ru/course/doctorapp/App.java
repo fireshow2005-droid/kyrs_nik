@@ -15,6 +15,19 @@ import java.net.InetSocketAddress;
 import java.util.Set;
 import java.util.concurrent.Executors;
 
+import ru.course.doctorapp.api.Api;
+import ru.course.doctorapp.db.Db;
+import ru.course.doctorapp.seed.Seeder;
+import ru.course.doctorapp.service.AppointmentService;
+import ru.course.doctorapp.service.AuthService;
+import ru.course.doctorapp.service.DoctorService;
+import ru.course.doctorapp.service.ReviewService;
+import ru.course.doctorapp.service.ScheduleService;
+import ru.course.doctorapp.service.StatisticsService;
+import ru.course.doctorapp.session.Sessions;
+import ru.course.doctorapp.web.Response;
+import ru.course.doctorapp.web.StaticFiles;
+
 public final class App implements AutoCloseable {
 
     // HTML-страницы клиента.
@@ -51,12 +64,12 @@ public final class App implements AutoCloseable {
 
         new Seeder(db).seed();
 
-        Services.AuthService auth = new Services.AuthService(db);
-        Services.DoctorService doctors = new Services.DoctorService(db);
-        Services.ScheduleService schedule = new Services.ScheduleService(db, doctors);
-        Services.AppointmentService appointments = new Services.AppointmentService(db);
-        Services.ReviewService reviews = new Services.ReviewService(db);
-        Services.StatisticsService statistics = new Services.StatisticsService(db);
+        AuthService auth = new AuthService(db);
+        DoctorService doctors = new DoctorService(db);
+        ScheduleService schedule = new ScheduleService(db, doctors);
+        AppointmentService appointments = new AppointmentService(db);
+        ReviewService reviews = new ReviewService(db);
+        StatisticsService statistics = new StatisticsService(db);
         this.api = new Api(sessions, auth, doctors, schedule, appointments, reviews, statistics);
 
         try {
@@ -120,8 +133,8 @@ public final class App implements AutoCloseable {
                 }
             }
 
-            Web.Response response = new Web.Response();
-            if (!Web.StaticFiles.serve(path, response)) {
+            Response response = new Response();
+            if (!StaticFiles.serve(path, response)) {
                 response.status(404);
                 response.text("Страница не найдена");
             }
@@ -129,7 +142,7 @@ public final class App implements AutoCloseable {
         } catch (Exception exception) {
 
             exception.printStackTrace();
-            Web.Response response = new Web.Response();
+            Response response = new Response();
             response.status(500);
             response.text("Внутренняя ошибка сервера");
             response.send(exchange);

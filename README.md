@@ -4,7 +4,7 @@
 
 - **Backend:** Java 17, встроенный `HttpServer`, собственный роутер, Jackson, JDBC, SQLite.
 - **Frontend:** HTML5, CSS3, JavaScript (ES-модули), без npm и сборки.
-- **Без Spring:** все зависимости собираются вручную в `App`, бизнес-логика и SQL находятся в `Services`.
+- **Без Spring:** все зависимости собираются вручную в `App`, бизнес-логика и SQL разнесены по пакету `service`.
 - **Кроссплатформенность:** есть `run.bat` для Windows и `run.sh` для Linux/macOS; проект также можно собрать вручную через Maven.
 
 ## Что реализовано
@@ -389,7 +389,7 @@ Router + проверка роли
         ↓
 Api
         ↓
-Services + SQL
+service/* + SQL
         ↓
 Db (JDBC)
         ↓
@@ -402,14 +402,54 @@ SQLite (data/app.db)
 |---|---|
 | `Main` | запуск |
 | `App` | сборка зависимостей и HttpServer |
-| `Api` | маршруты и роли |
-| `Services` | бизнес-логика и SQL |
-| `Db` | JDBC, schema.sql, транзакции |
-| `Sessions` | сессии и cookie |
-| `Web` | Request/Response, роутер, статика |
+| `api/Api.java` | маршруты и роли |
+| `service/*.java` | 6 бизнес-сервисов и общие helper-методы |
+| `db/Db.java` | JDBC, schema.sql, транзакции |
+| `session/Sessions.java` | сессии и cookie |
+| `web/*.java` | Request, Response, Router, Handler, статика |
 | `dto/*.java` | JSON-контракты: 23 отдельных record |
-| `Seeder` | демо-данные |
+| `seed/Seeder.java` | демо-данные |
 | `Role` | роли |
+### Структура исходников
+
+```text
+src/main/java/ru/course/doctorapp/
+├── Main.java
+├── App.java
+├── Role.java
+├── api/
+│   └── Api.java
+├── service/
+│   ├── AuthService.java
+│   ├── DoctorService.java
+│   ├── ScheduleService.java
+│   ├── AppointmentService.java
+│   ├── ReviewService.java
+│   ├── StatisticsService.java
+│   ├── ServiceSupport.java
+│   └── внутренние row-модели
+├── web/
+│   ├── Request.java
+│   ├── Response.java
+│   ├── Router.java
+│   ├── Route.java
+│   ├── Match.java
+│   ├── Handler.java
+│   ├── ApiException.java
+│   ├── Json.java
+│   └── StaticFiles.java
+├── db/
+│   ├── Db.java
+│   ├── RowMapper.java
+│   └── Work.java
+├── session/
+│   └── Sessions.java
+├── seed/
+│   └── Seeder.java
+└── dto/
+    └── 23 DTO-файла
+```
+
 
 ## Частые ошибки
 

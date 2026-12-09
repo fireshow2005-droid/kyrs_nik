@@ -5,8 +5,10 @@
  * ПОИСК: [SEED]
  */
 
-package ru.course.doctorapp;
+package ru.course.doctorapp.seed;
 
+import ru.course.doctorapp.Role;
+import ru.course.doctorapp.db.Db;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.time.LocalDate;
