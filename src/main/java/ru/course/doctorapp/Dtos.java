@@ -1,27 +1,18 @@
-package ru.course.doctorapp;
-
 /*
- * FILE: Dtos.java
- * ROLE: все JSON-контракты API в одном месте.
- * TECHNOLOGIES: Java record + Jackson (без @JsonProperty — имена совпадают).
- * RULE: request-записи читаются из тела, response-записи уходят клиенту.
+ * FILE: Dtos.java | ROLE: JSON DTO (Java records)
+ * FIND: Request DTO | Response DTO | ApiError
  */
+
+package ru.course.doctorapp;
 
 import java.util.Map;
 
-/**
- * Все JSON-контракты API собраны в одном файле, чтобы их было легко найти и объяснить.
- *
- * <p>Response-записи сериализуются Jackson в ответ, Request-записи разбираются
- * из тела POST/PUT. ApiError — единый формат ошибки.</p>
- */
 public final class Dtos {
 
-    /** Утилитарный класс: только вложенные record, экземпляр не нужен. */
     private Dtos() {
     }
 
-    // ---------- Ответы по пользователю ----------
+    // [DTO] responses
     public record UserResponse(
             long id,
             String email,
@@ -32,7 +23,6 @@ public final class Dtos {
     ) {
     }
 
-    // ---------- Публичный каталог и админская карточка врача ----------
     public record DoctorCardResponse(
             long id,
             String fullName,
@@ -60,7 +50,6 @@ public final class Dtos {
     ) {
     }
 
-    // ---------- Документы: IMAGE или PDF ----------
     public record DoctorDocumentResponse(
             long id,
             String title,
@@ -70,7 +59,6 @@ public final class Dtos {
     ) {
     }
 
-    // ---------- Слоты и записи ----------
     public record SlotResponse(
             long id,
             long doctorId,
@@ -100,7 +88,6 @@ public final class Dtos {
     ) {
     }
 
-    // ---------- Отзывы: полный и публичный ответ ----------
     public record ReviewResponse(
             long id,
             long appointmentId,
@@ -129,7 +116,6 @@ public final class Dtos {
     ) {
     }
 
-    // ---------- Справочники и статистика ----------
     public record SpecialtyResponse(long id, String name, String description) {
     }
 
@@ -160,7 +146,7 @@ public final class Dtos {
     public record GenerateSlotsResponse(int created, int skipped) {
     }
 
-    // ---------- Request-DTO: тело POST/PUT ----------
+    // [DTO] requests
     public record RegisterRequest(String email, String password, String fullName, String phone) {
     }
 
@@ -213,13 +199,7 @@ public final class Dtos {
     ) {
     }
 
-    /**
-     * Единый формат ошибки API.
-     *
-     * @param code        машинный код для frontend
-     * @param message     текст для пользователя
-     * @param fieldErrors ошибки конкретных полей
-     */
+    // [DTO] error
     public record ApiError(String code, String message, Map<String, String> fieldErrors) {
     }
 }

@@ -1,12 +1,10 @@
-package ru.course.doctorapp;
-
 /*
- * FILE: Services.java
- * ROLE: вся бизнес-логика и SQL, шесть вложенных сервисов.
- * TECHNOLOGIES: jBCrypt, java.time, JDBC через Db, DTO, Web.ApiException.
- * RULE: SQL пишется рядом с операцией; ORM и отдельного repository-слоя нет.
- * TRANSACTIONS: только Db.transaction; сервис не делает commit вручную.
+ * FILE: Services.java | ROLE: business logic + SQL
+ * FIND: [SERVICE] Auth | Doctor | Schedule | Appointment | Review | Statistics
+ *       [SQL] base SELECT | [HELPER]
  */
+
+package ru.course.doctorapp;
 
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -25,44 +23,28 @@ import java.util.Map;
 
 import static ru.course.doctorapp.Dtos.*;
 
-/**
- * Вся бизнес-логика в одном файле. Каждый сервис — статический вложенный класс.
- * SQL намеренно написан рядом с операцией, чтобы не было «магии» ORM.
- */
 public final class Services {
 
-    /** Формат даты-времени в БД: 2026-12-09T10:30:00. */
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
-    /** Формат даты без времени: 2026-12-09. */
     private static final DateTimeFormatter DATE = DateTimeFormatter.ISO_LOCAL_DATE;
 
-    /** Если период не задан, расписание показывается на 14 дней. */
     private static final int DEFAULT_DAYS = 14;
 
-    /** Максимальный диапазон расписания — 90 дней. */
     private static final int MAX_RANGE_DAYS = 90;
 
-    /** За одну генерацию можно создать не более 100 слотов. */
     private static final int MAX_SLOTS = 100;
 
-    /** Утилитарный класс: нельзя создать new Services(). */
     private Services() {
     }
 
-    /**
-     * Полная строка пользователя для аутентификации.
-     * В отличие от DTO, здесь есть passwordHash — наружу он не отдаётся.
-     */
     public record UserRow(long id, String email, String passwordHash, String fullName,
                           String phone, Role role, boolean active) {
     }
 
-    /** Слот + вычисленный признак booked; используется планировщиком. */
     private record SlotRow(long id, long doctorId, String startsAt, String endsAt, boolean booked) {
     }
 
-    /** Строка записи с JOIN-полями клиента, врача и специальности. */
     private record AppointmentRow(
             long id, long clientId, String clientName, long doctorId, String doctorName,
             String specialtyName, long slotId, String startsAt, String endsAt,
@@ -70,7 +52,6 @@ public final class Services {
     ) {
     }
 
-    /** Строка отзыва с JOIN-полями и статусом модерации. */
     private record ReviewRow(
             long id, long appointmentId, long clientId, String clientName,
             long doctorId, String doctorName, String specialtyName, String startsAt,
@@ -78,10 +59,7 @@ public final class Services {
     ) {
     }
 
-    /**
-     * Регистрация, вход и данные текущего пользователя.
-     * Пароли сравниваются только через BCrypt.
-     */
+    // [SERVICE] AuthService
     public static final class AuthService {
         private final Db db;
 
@@ -89,7 +67,6 @@ public final class Services {
             this.db = db;
         }
 
-        /** Валидирует поля, проверяет уникальность email и создаёт клиента. */
         public UserRow register(RegisterRequest request) {
             Map<String, String> errors = new LinkedHashMap<>();
             String email = validateEmail(request == null ? null : request.email(), errors);
@@ -111,7 +88,6 @@ public final class Services {
             return userById(id);
         }
 
-        /** Проверяет email/пароль и активность аккаунта. */
         public UserRow login(LoginRequest request) {
             Map<String, String> errors = new LinkedHashMap<>();
             String email = validateEmail(request == null ? null : request.email(), errors);
@@ -128,7 +104,6 @@ public final class Services {
             return user;
         }
 
-        /** Загружает пользователя для /api/auth/me и профилей кабинетов. */
         public UserRow userById(long id) {
             UserRow user = db.queryOne(
                     "SELECT id, email, password_hash, full_name, phone, role, is_active FROM users WHERE id = ?",
@@ -140,13 +115,11 @@ public final class Services {
             return user;
         }
 
-        /** Превращает внутреннюю строку UserRow в публичный JSON-DTO. */
         public UserResponse response(UserRow user) {
             return new UserResponse(user.id(), user.email(), user.fullName(), user.phone(),
                     user.role().name(), user.role().title());
         }
 
-        /** SELECT пользователя по email без учёта регистра. */
         private UserRow findByEmail(String email) {
             return db.queryOne(
                     "SELECT id, email, password_hash, full_name, phone, role, is_active FROM users WHERE email = ? COLLATE NOCASE",
@@ -154,16 +127,12 @@ public final class Services {
             );
         }
 
-        /** Проверка занятости email перед регистрацией. */
         private boolean exists(String email) {
             return db.count("SELECT COUNT(*) FROM users WHERE email = ? COLLATE NOCASE", email) > 0;
         }
     }
 
-    /**
-     * Каталог врачей, специальности и документы.
-     * Публичные методы отдают только активных врачей.
-     */
+    // [SERVICE] DoctorService
     public static final class DoctorService {
         private final Db db;
 
@@ -171,13 +140,11 @@ public final class Services {
             this.db = db;
         }
 
-        /** Справочник специальностей по алфавиту. */
         public List<SpecialtyResponse> specialties() {
             return db.query("SELECT id, name, description FROM specialties ORDER BY name",
                     rs -> new SpecialtyResponse(rs.getLong("id"), rs.getString("name"), rs.getString("description")));
         }
 
-        /** Создаёт специальность, если такого названия ещё нет. */
         public SpecialtyResponse createSpecialty(CreateSpecialtyRequest request) {
             Map<String, String> errors = new LinkedHashMap<>();
             String name = required(request == null ? null : request.name(), "name", "Укажите название", errors).trim();
@@ -190,7 +157,6 @@ public final class Services {
             return new SpecialtyResponse(id, name, trimToNull(request.description()));
         }
 
-        /** Поиск по специальности и фамилии; рейтинг считается по одобренным отзывам. */
         public List<DoctorCardResponse> search(Long specialtyId, String query) {
             StringBuilder sql = new StringBuilder(BASE_DOCTOR_SELECT);
             sql.append(" WHERE u.role = 'DOCTOR' AND u.is_active = 1");
@@ -207,12 +173,10 @@ public final class Services {
             return db.query(sql.toString(), rs -> mapDoctorCard(rs), params.toArray());
         }
 
-        /** Публичная карточка только активного врача. */
         public DoctorCardResponse publicDoctor(long id) {
             return requireDoctor(id, true);
         }
 
-        /** Дипломы и сертификаты: IMAGE и PDF, отсортированные по sort_order. */
         public List<DoctorDocumentResponse> documents(long doctorId) {
             requireDoctor(doctorId, true);
             return db.query(
@@ -223,7 +187,6 @@ public final class Services {
             );
         }
 
-        /** Админский список всех врачей, включая отключённых. */
         public List<AdminDoctorResponse> adminDoctors() {
             return db.query("""
                             SELECT u.id, u.full_name, u.email, u.phone, dp.specialty_id, s.name AS specialty_name,
@@ -240,7 +203,6 @@ public final class Services {
                             rs.getString("bio"), rs.getString("photo_url"), rs.getInt("is_active") == 1));
         }
 
-        /** Создаёт пользователя-врача и профиль в одной транзакции. */
         public AdminDoctorResponse createDoctor(CreateDoctorRequest request) {
             Map<String, String> errors = new LinkedHashMap<>();
             String email = validateEmail(request == null ? null : request.email(), errors);
@@ -271,7 +233,6 @@ public final class Services {
             return adminDoctor(id);
         }
 
-        /** Обновляет пользователя и профиль; active=false скрывает врача из каталога. */
         public AdminDoctorResponse updateDoctor(long id, UpdateDoctorRequest request) {
             Map<String, String> errors = new LinkedHashMap<>();
             String fullName = required(request == null ? null : request.fullName(), "fullName", "Укажите ФИО", errors);
@@ -295,12 +256,6 @@ public final class Services {
             return adminDoctor(id);
         }
 
-        /**
-         * Загружает врача или бросает 404.
-         *
-         * @param id         id пользователя-врача
-         * @param activeOnly true — только is_active=1
-         */
         public DoctorCardResponse requireDoctor(long id, boolean activeOnly) {
             DoctorCardResponse doctor = db.queryOne(
                     BASE_DOCTOR_SELECT + " WHERE u.id = ?" + (activeOnly ? " AND u.is_active = 1" : "")
@@ -313,7 +268,6 @@ public final class Services {
             return doctor;
         }
 
-        /** Загружает админскую карточку или бросает 404. */
         private AdminDoctorResponse adminDoctor(long id) {
             AdminDoctorResponse doctor = db.queryOne("""
                             SELECT u.id, u.full_name, u.email, u.phone, dp.specialty_id, s.name AS specialty_name,
@@ -332,18 +286,13 @@ public final class Services {
             return doctor;
         }
 
-        /** Проверяет, что специальность существует. */
         private void requireSpecialty(long id) {
             if (db.count("SELECT COUNT(*) FROM specialties WHERE id = ?", id) == 0) {
                 throw new Web.ApiException(400, "SPECIALTY_NOT_FOUND", "Специальность не найдена");
             }
         }
 
-        /*
-         * Базовый SELECT карточки врача.
-         * LEFT JOIN reviews нужен, чтобы врач без отзывов тоже попал в каталог.
-         * AVG и COUNT считают только APPROVED-отзывы.
-         */
+        // [SQL] doctor card + rating
         private static final String BASE_DOCTOR_SELECT = """
                 SELECT u.id, u.full_name, dp.specialty_id, s.name AS specialty_name,
                        dp.experience_years, dp.bio, dp.photo_url,
@@ -356,10 +305,7 @@ public final class Services {
                 """;
     }
 
-    /**
-     * Расписание: свободные слоты для клиента, полное расписание для врача/админа,
-     * генерация и удаление окон.
-     */
+    // [SERVICE] ScheduleService
     public static final class ScheduleService {
         private final Db db;
         private final DoctorService doctors;
@@ -369,7 +315,6 @@ public final class Services {
             this.doctors = doctors;
         }
 
-        /** Только будущие слоты без активной записи — для публичной карточки. */
         public List<SlotResponse> publicSlots(long doctorId) {
             doctors.requireDoctor(doctorId, true);
             String now = now();
@@ -383,7 +328,6 @@ public final class Services {
                     rs -> slot(rs, true), doctorId, now);
         }
 
-        /** Расписание за период; available=false означает, что слот уже занят. */
         public List<SlotResponse> schedule(long doctorId, String from, String to, boolean activeOnly) {
             doctors.requireDoctor(doctorId, activeOnly);
             Period period = period(from, to);
@@ -397,10 +341,6 @@ public final class Services {
                     rs -> slot(rs, rs.getInt("booked") == 0), doctorId, period.from(), period.toExclusive());
         }
 
-        /**
-         * Генерирует окна на одну дату с шагом slotMinutes.
-         * INSERT OR IGNORE не дублирует уже существующие слоты.
-         */
         public GenerateSlotsResponse generate(long doctorId, GenerateSlotsRequest request, boolean activeOnly) {
             doctors.requireDoctor(doctorId, activeOnly);
             Map<String, String> errors = new LinkedHashMap<>();
@@ -438,7 +378,6 @@ public final class Services {
             return new GenerateSlotsResponse(created, count - created);
         }
 
-        /** Удалить слот может только его врач и только если слот не занят. */
         public void delete(long doctorId, long slotId) {
             SlotRow slot = db.queryOne("""
                             SELECT id, doctor_id, starts_at, ends_at,
@@ -458,13 +397,11 @@ public final class Services {
             db.update("DELETE FROM slots WHERE id = ?", slotId);
         }
 
-        /** ResultSet -> SlotResponse; available зависит от статуса записи. */
         private SlotResponse slot(java.sql.ResultSet rs, boolean available) throws java.sql.SQLException {
             return new SlotResponse(rs.getLong("id"), rs.getLong("doctor_id"),
                     rs.getString("starts_at"), rs.getString("ends_at"), available);
         }
 
-        /** Проверяет и нормализует период расписания. */
         private Period period(String from, String to) {
             try {
                 LocalDate fromDate = from == null || from.isBlank() ? LocalDate.now() : LocalDate.parse(from);
@@ -480,10 +417,7 @@ public final class Services {
         }
     }
 
-    /**
-     * Жизненный цикл записи: создание, список, отмена, перенос и завершение.
-     * Каждое изменение статуса пишется в appointment_events.
-     */
+    // [SERVICE] AppointmentService
     public static final class AppointmentService {
         private final Db db;
 
@@ -491,10 +425,6 @@ public final class Services {
             this.db = db;
         }
 
-        /**
-         * Запись на слот. Проверки и INSERT находятся в одной транзакции,
-         * а уникальный индекс в БД — последняя защита от двойного бронирования.
-         */
         public AppointmentResponse create(long clientId, long slotId) {
             return db.transaction(() -> {
                 SlotRow slot = slot(slotId);
@@ -522,29 +452,21 @@ public final class Services {
             });
         }
 
-        // Списки строятся одним SQL-запросом с JOIN, а флаги кнопок считает response().
-        /** Приёмы конкретного клиента. */
         public List<AppointmentResponse> listClient(long clientId) {
             return db.query(BASE_APPOINTMENT + " WHERE a.client_id = ? ORDER BY s.starts_at",
                     rs -> mapAppointment(rs), clientId).stream().map(row -> response(row, Role.CLIENT, clientId)).toList();
         }
 
-        /** Приёмы конкретного врача. */
         public List<AppointmentResponse> listDoctor(long doctorId) {
             return db.query(BASE_APPOINTMENT + " WHERE a.doctor_id = ? ORDER BY s.starts_at",
                     rs -> mapAppointment(rs), doctorId).stream().map(row -> response(row, Role.DOCTOR, doctorId)).toList();
         }
 
-        /** Все приёмы для администратора. */
         public List<AppointmentResponse> listAdmin() {
             return db.query(BASE_APPOINTMENT + " ORDER BY s.starts_at",
                     rs -> mapAppointment(rs)).stream().map(row -> response(row, Role.ADMIN, 0)).toList();
         }
 
-        /**
-         * Отмена: только BOOKED. Клиент — не позднее чем за 2 часа,
-         * врач/админ — позже, но с обязательной причиной.
-         */
         public AppointmentResponse cancel(long id, long actorId, Role role, String reason) {
             return db.transaction(() -> {
                 AppointmentRow row = require(id);
@@ -572,10 +494,6 @@ public final class Services {
             });
         }
 
-        /**
-         * Перенос: только тот же врач, свободный будущий слот,
-         * без пересечения с другими записями клиента.
-         */
         public AppointmentResponse reschedule(long id, long actorId, Role role, long newSlotId) {
             return db.transaction(() -> {
                 if (role == Role.DOCTOR) {
@@ -613,7 +531,6 @@ public final class Services {
             });
         }
 
-        /** Завершить может только врач-владелец и только после времени окончания. */
         public AppointmentResponse complete(long id, long doctorId) {
             return db.transaction(() -> {
                 AppointmentRow row = require(id);
@@ -636,15 +553,10 @@ public final class Services {
             });
         }
 
-        /** Загружает запись по id и строит DTO с флагами. */
         private AppointmentResponse response(long id, Role role, long actorId) {
             return response(require(id), role, actorId);
         }
 
-        /**
-         * Вычисляет canCancel/canReschedule/canComplete, чтобы frontend
-         * не дублировал бизнес-правила и не показывал недоступные кнопки.
-         */
         private AppointmentResponse response(AppointmentRow row, Role role, long actorId) {
             LocalDateTime now = nowDateTime();
             LocalDateTime start = LocalDateTime.parse(row.startsAt(), FORMATTER);
@@ -663,7 +575,6 @@ public final class Services {
                     canCancel, canReschedule, canComplete);
         }
 
-        /** Загружает запись или бросает 404. */
         private AppointmentRow require(long id) {
             AppointmentRow row = db.queryOne(BASE_APPOINTMENT + " WHERE a.id = ?", rs -> mapAppointment(rs), id);
             if (row == null) {
@@ -672,7 +583,6 @@ public final class Services {
             return row;
         }
 
-        /** Загружает слот или бросает 404. */
         private SlotRow slot(long id) {
             SlotRow slot = db.queryOne("""
                             SELECT id, doctor_id, starts_at, ends_at,
@@ -686,7 +596,6 @@ public final class Services {
             return slot;
         }
 
-        /** Пересечение интервалов: [start, end) у двух активных записей клиента. */
         private boolean overlap(long clientId, String startsAt, String endsAt, long excludedId) {
             return db.count("""
                             SELECT COUNT(*) FROM appointments a JOIN slots s ON s.id = a.slot_id
@@ -695,7 +604,6 @@ public final class Services {
                             """, clientId, endsAt, startsAt, excludedId) > 0;
         }
 
-        /** Проверяет владельца записи для CLIENT/DOCTOR. */
         private void access(AppointmentRow row, long actorId, Role role) {
             if (role == Role.CLIENT && row.clientId() != actorId) {
                 throw new Web.ApiException(403, "FORBIDDEN", "Это не ваша запись");
@@ -705,7 +613,6 @@ public final class Services {
             }
         }
 
-        /** История действий: CREATED, CANCELLED, RESCHEDULED, COMPLETED. */
         private void event(long appointmentId, String type, Long actorId, Long oldSlotId, Long newSlotId, String comment) {
             db.update("INSERT INTO appointment_events (appointment_id, event_type, actor_id, old_slot_id, new_slot_id, comment) VALUES (?, ?, ?, ?, ?, ?)",
                     appointmentId, type, actorId, oldSlotId, newSlotId, comment);
@@ -715,10 +622,7 @@ public final class Services {
             return new Web.ApiException(409, "APPOINTMENT_NOT_ACTIVE", "Действие доступно только для активной записи");
         }
 
-        /*
-         * Базовый SELECT записи: сразу JOIN-ит клиента, врача, специальность и слот,
-         * чтобы не делать несколько запросов на одну карточку.
-         */
+        // [SQL] appointment + joins
         private static final String BASE_APPOINTMENT = """
                 SELECT a.id, a.client_id, cu.full_name AS client_name, a.doctor_id, du.full_name AS doctor_name,
                        sp.name AS specialty_name, a.slot_id, s.starts_at, s.ends_at, a.status,
@@ -732,10 +636,7 @@ public final class Services {
                 """;
     }
 
-    /**
-     * Отзывы: создание после завершённого приёма, модерация администратором,
-     * публикация только APPROVED.
-     */
+    // [SERVICE] ReviewService
     public static final class ReviewService {
         private final Db db;
 
@@ -743,7 +644,6 @@ public final class Services {
             this.db = db;
         }
 
-        /** Один отзыв на завершённый приём; создаётся в статусе PENDING. */
         public ReviewResponse create(long clientId, long appointmentId, CreateReviewRequest request) {
             AppointmentRow appointment = appointment(appointmentId);
             if (appointment.clientId() != clientId) {
@@ -763,7 +663,6 @@ public final class Services {
             return response(id);
         }
 
-        /** Исправить можно только отклонённый отзыв; после правки он снова на модерации. */
         public ReviewResponse update(long clientId, long reviewId, CreateReviewRequest request) {
             validateRating(request);
             ReviewRow review = require(reviewId);
@@ -783,13 +682,11 @@ public final class Services {
             return response(reviewId);
         }
 
-        /** Все отзывы клиента, включая PENDING/REJECTED. */
         public List<ReviewResponse> clientReviews(long clientId) {
             return db.query(BASE_REVIEW + " WHERE r.client_id = ? ORDER BY r.created_at DESC",
                     rs -> mapReview(rs), clientId).stream().map(row -> response(row, "REJECTED".equals(row.status()))).toList();
         }
 
-        /** Публично показываются только одобренные отзывы. */
         public List<PublicReviewResponse> publicReviews(long doctorId) {
             return db.query("""
                             SELECT r.id, cu.full_name AS client_name, r.rating, r.comment, r.created_at
@@ -801,20 +698,17 @@ public final class Services {
                             rs.getInt("rating"), rs.getString("comment"), rs.getString("created_at")), doctorId);
         }
 
-        /** Только APPROVED-отзывы врача. */
         public List<ReviewResponse> doctorReviews(long doctorId) {
             return db.query(BASE_REVIEW + " WHERE r.doctor_id = ? AND r.status = 'APPROVED' ORDER BY r.created_at DESC",
                     rs -> mapReview(rs), doctorId).stream().map(row -> response(row, false)).toList();
         }
 
-        /** Очередь модерации; по умолчанию PENDING. */
         public List<ReviewResponse> queue(String status) {
             String value = status == null || status.isBlank() ? "PENDING" : status.toUpperCase(Locale.ROOT);
             return db.query(BASE_REVIEW + " WHERE r.status = ? ORDER BY r.created_at",
                     rs -> mapReview(rs), value).stream().map(row -> response(row, false)).toList();
         }
 
-        /** APPROVED или REJECTED; повторная модерация уже проверенного отзыва запрещена. */
         public ReviewResponse moderate(long id, long adminId, boolean approve) {
             ReviewRow review = require(id);
             if (!"PENDING".equals(review.status())) {
@@ -828,20 +722,17 @@ public final class Services {
             return response(id);
         }
 
-        /** Загружает отзыв по id и строит полный DTO. */
         private ReviewResponse response(long id) {
             ReviewRow row = require(id);
             return response(row, "REJECTED".equals(row.status()));
         }
 
-        /** Строит DTO отзыва; canEdit=true только для REJECTED. */
         private ReviewResponse response(ReviewRow row, boolean canEdit) {
             return new ReviewResponse(row.id(), row.appointmentId(), row.clientId(), row.clientName(),
                     row.doctorId(), row.doctorName(), row.specialtyName(), row.startsAt(), row.rating(),
                     row.comment(), row.status(), reviewTitle(row.status()), row.createdAt(), row.moderatedAt(), canEdit);
         }
 
-        /** Загружает отзыв или бросает 404. */
         private ReviewRow require(long id) {
             ReviewRow row = db.queryOne(BASE_REVIEW + " WHERE r.id = ?", rs -> mapReview(rs), id);
             if (row == null) {
@@ -850,7 +741,6 @@ public final class Services {
             return row;
         }
 
-        /** Загружает приём для проверки права на отзыв. */
         private AppointmentRow appointment(long id) {
             AppointmentRow row = db.queryOne("""
                             SELECT a.id, a.client_id, cu.full_name AS client_name, a.doctor_id, du.full_name AS doctor_name,
@@ -874,7 +764,6 @@ public final class Services {
             return row;
         }
 
-        /** Проверяет оценку 1–5 и заполняет fieldErrors. */
         private void validateRating(CreateReviewRequest request) {
             if (request == null || request.rating() < 1 || request.rating() > 5) {
                 throw new Web.ApiException(400, "VALIDATION_ERROR", "Оценка должна быть от 1 до 5",
@@ -882,10 +771,7 @@ public final class Services {
             }
         }
 
-        /*
-         * Базовый SELECT отзыва: JOIN-ит клиента, врача, специальность,
-         * запись и слот. Один запрос даёт все поля для ReviewResponse.
-         */
+        // [SQL] review + joins
         private static final String BASE_REVIEW = """
                 SELECT r.id, r.appointment_id, r.client_id, cu.full_name AS client_name,
                        r.doctor_id, du.full_name AS doctor_name, sp.name AS specialty_name,
@@ -900,7 +786,7 @@ public final class Services {
                 """;
     }
 
-    /** Агрегаты для панелей: COUNT и AVG по таблицам, без отдельного хранилища. */
+    // [SERVICE] StatisticsService
     public static final class StatisticsService {
         private final Db db;
 
@@ -908,7 +794,6 @@ public final class Services {
             this.db = db;
         }
 
-        /** Общая статистика клиники для администратора. */
         public AdminStatisticsResponse admin() {
             return new AdminStatisticsResponse(
                     db.count("SELECT COUNT(*) FROM users"),
@@ -924,7 +809,6 @@ public final class Services {
             );
         }
 
-        /** Статистика только по одному врачу. */
         public DoctorStatisticsResponse doctor(long doctorId) {
             return new DoctorStatisticsResponse(
                     db.count("SELECT COUNT(*) FROM appointments WHERE doctor_id = ?", doctorId),
@@ -937,18 +821,16 @@ public final class Services {
         }
     }
 
-    /** Период расписания: from включительно, toExclusive не включается. */
     private record Period(String from, String toExclusive) {
     }
 
-    /** ResultSet -> UserRow; Role.parse превращает строку БД в enum. */
+    // [HELPER] ResultSet mappers + validation
     private static UserRow mapUser(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new UserRow(rs.getLong("id"), rs.getString("email"), rs.getString("password_hash"),
                 rs.getString("full_name"), rs.getString("phone"), Role.parse(rs.getString("role")),
                 rs.getInt("is_active") == 1);
     }
 
-    /** ResultSet -> публичная карточка врача с рейтингом и числом отзывов. */
     private static DoctorCardResponse mapDoctorCard(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new DoctorCardResponse(rs.getLong("id"), rs.getString("full_name"),
                 rs.getLong("specialty_id"), rs.getString("specialty_name"),
@@ -956,7 +838,6 @@ public final class Services {
                 rs.getDouble("rating"), rs.getInt("review_count"));
     }
 
-    /** ResultSet -> AppointmentRow; используется всеми списками записей. */
     private static AppointmentRow mapAppointment(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new AppointmentRow(rs.getLong("id"), rs.getLong("client_id"), rs.getString("client_name"),
                 rs.getLong("doctor_id"), rs.getString("doctor_name"), rs.getString("specialty_name"),
@@ -964,7 +845,6 @@ public final class Services {
                 rs.getString("status"), rs.getString("cancel_reason"), rs.getString("created_at"));
     }
 
-    /** ResultSet -> ReviewRow; используется очередью и публичными отзывами. */
     private static ReviewRow mapReview(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new ReviewRow(rs.getLong("id"), rs.getLong("appointment_id"), rs.getLong("client_id"),
                 rs.getString("client_name"), rs.getLong("doctor_id"), rs.getString("doctor_name"),
@@ -972,7 +852,6 @@ public final class Services {
                 rs.getString("comment"), rs.getString("status"), rs.getString("created_at"), rs.getString("moderated_at"));
     }
 
-    /** Технический статус записи -> русская подпись для UI. */
     private static String statusTitle(String status) {
         return switch (status) {
             case "BOOKED" -> "Запланирован";
@@ -982,7 +861,6 @@ public final class Services {
         };
     }
 
-    /** Технический статус отзыва -> русская подпись для UI. */
     private static String reviewTitle(String status) {
         return switch (status) {
             case "PENDING" -> "На модерации";
@@ -992,7 +870,6 @@ public final class Services {
         };
     }
 
-    /** Проверяет обязательное строковое поле и складывает ошибку в Map. */
     private static String required(String value, String field, String message, Map<String, String> errors) {
         if (value == null || value.isBlank()) {
             errors.put(field, message);
@@ -1001,7 +878,6 @@ public final class Services {
         return value;
     }
 
-    /** Нормализует email и проверяет простым регулярным выражением. */
     private static String validateEmail(String value, Map<String, String> errors) {
         String email = required(value, "email", "Укажите email", errors).trim().toLowerCase(Locale.ROOT);
         if (!email.isEmpty() && !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
@@ -1010,14 +886,12 @@ public final class Services {
         return email;
     }
 
-    /** Если есть ошибки, бросает 400 с картой fieldErrors. */
     private static void failValidation(Map<String, String> errors) {
         if (!errors.isEmpty()) {
             throw new Web.ApiException(400, "VALIDATION_ERROR", "Проверьте заполнение полей", errors);
         }
     }
 
-    /** Обрезает строку; пустая превращается в null для SQL. */
     private static String trimToNull(String value) {
         if (value == null) {
             return null;
@@ -1026,17 +900,14 @@ public final class Services {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
-    /** Текущее время в формате, который хранится в TEXT-колонках БД. */
     private static String now() {
         return LocalDateTime.now().withSecond(0).withNano(0).format(FORMATTER);
     }
 
-    /** Текущее LocalDateTime без секунд — для сравнения слотов. */
     private static LocalDateTime nowDateTime() {
         return LocalDateTime.now().withSecond(0).withNano(0);
     }
 
-    /** Разбирает дату; при ошибке пишет fieldError date. */
     private static LocalDate parseDate(String value, Map<String, String> errors) {
         try {
             return LocalDate.parse(value, DATE);
@@ -1046,7 +917,6 @@ public final class Services {
         }
     }
 
-    /** Разбирает время; при ошибке пишет fieldError указанного поля. */
     private static LocalTime parseTime(String value, String field, Map<String, String> errors) {
         try {
             return LocalTime.parse(value);
@@ -1056,7 +926,6 @@ public final class Services {
         }
     }
 
-    /** Единая ошибка 400 для неверного интервала слотов. */
     private static Web.ApiException invalidSlot(String message) {
         return new Web.ApiException(400, "INVALID_SLOT_INTERVAL", message);
     }
